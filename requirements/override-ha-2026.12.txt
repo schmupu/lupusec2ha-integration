@@ -1,0 +1,7 @@
+# Run the tests against a newer Home Assistant than the test plugin pins:
+#   uv pip install --override requirements/override-ha-2026.12.txt -r requirements_test.txt
+homeassistant==2026.12.3
+# Home Assistant 2026.12.3 requires this; the plugin pins 2.0.54.
+sqlalchemy==2.1.9
+habluetooth==7.2.1
+aiohasupervisor==0.11.0
