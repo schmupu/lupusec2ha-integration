@@ -1,14 +1,16 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappe 0 noch nicht begonnen, es gibt noch keinen Code.
+Freigegeben am 24.12.2026. Status: Etappe 0 umgesetzt, wartet auf Freigabe. Die Integration
+ist noch ein Gerüst ohne Funktion.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
 Bestehende Entitäten sollen dabei erhalten bleiben, damit Automationen weiterlaufen.
 
 Grundlage: Add-on 0.5.3 (Commit `6f126b9`) und der Quellcode von Home Assistant
-2026.12.3. Die Umzugsmechanik ist bisher nur aus dem Quellcode abgeleitet und
-**nicht praktisch erprobt**. Das ist Aufgabe von Etappe 0.
+2026.12.3. Die Umzugsmechanik ist mit simuliertem MQTT und Test-Entitäten gegen HA
+2026.10.4 und 2026.12.3 geprüft (`tests/feasibility/`), aber noch nicht mit echtem Broker,
+Add-on und Neustart. Das folgt auf der VM in Etappe 5.
 
 ## 1. Entscheidungen
 
@@ -104,17 +106,21 @@ Erhalten bleiben sollen Entity-IDs, Verlauf, Bereiche, Labels, eigene Namen und 
 
 ### Ablauf in der Integration
 
-1. `migrate_discovery` an die Discovery-Themen des Add-ons senden. HA entlädt die
-   Entitäten, ohne die Registry-Einträge zu löschen.
+1. `migrate_discovery` **retained** an die Discovery-Themen des Add-ons senden. HA entlädt
+   die Entitäten, ohne die Registry-Einträge zu löschen. Ohne `retained` legt MQTT nach
+   einem Neustart vor Schritt 4 alle Entitäten doppelt an.
 2. Erst die Entitäten, dann die Geräte auf den neuen Config Entry umschreiben. In
-   umgekehrter Reihenfolge würde HA Entitäten löschen.
-3. Zustände auf `unavailable` setzen, erst danach die neuen Entitäten laden.
-4. Alte Discovery-Nachrichten löschen, Vorher-Nachher-Bericht ausgeben.
+   umgekehrter Reihenfolge löscht HA die Entitäten (im Test bestätigt). `new_unique_id`
+   dabei weglassen, sonst lehnt HA die unveränderte Kennung als vergeben ab.
+3. Zustände auf `unavailable` setzen, erst danach die neuen Entitäten laden. **Pflicht:**
+   Im Test löst eine Schloss-Automation ohne diesen Schritt aus, mit ihm nicht.
+4. Alte Discovery-, Zustands- und Statusnachrichten löschen, Vorher-Nachher-Bericht ausgeben.
 
 ### Rückweg
 
 Ein Protokoll erlaubt die Rückübertragung an MQTT, danach startet das Add-on wieder.
-Zweite Absicherung ist das Backup.
+Das Protokoll muss auf der Platte liegen, damit es einen Neustart übersteht. Zweite
+Absicherung ist das Backup.
 
 ### Offene Entscheidung (vor Etappe 7)
 
@@ -145,7 +151,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 
 | Etappe | Inhalt | Fertig, wenn | Status |
 |---|---|---|---|
-| 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | offen |
+| 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | umgesetzt, Freigabe offen |
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | offen |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | offen |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | offen |
