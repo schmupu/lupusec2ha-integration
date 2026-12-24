@@ -55,3 +55,15 @@ Einzige Schreibstelle außerhalb dieses Repos ist das Wiki-Kapitel
 - Die `unique_id` ist identisch mit der des Add-ons. Sie zu ändern bricht den Umzug.
 - Alarmzustände werden erst angezeigt, wenn die Zentrale sie meldet, nie vorab.
 - `lock` und `alarm` sind ausgeschaltet, bis der Nutzer sie freigibt.
+
+## 7. Arbeitsteilung mit Unterjobs
+
+- Klar umrissene, unkritische Arbeit darf an einen Unterjob mit einem kleineren Modell
+  gehen: Gerüst, CI, Tests, Fake-Zentrale, Übersetzungen, Portierung nach Vorlage.
+- Bei der Hauptsitzung bleiben: Architektur, Umzug, Alarm, Schloss, Alarm-Code, Umgang
+  mit Zugangsdaten sowie alles am produktiven Home Assistant.
+- Der Auftrag nennt Ziel, Grenzen, Quellen und Abnahmekriterien. Regeln 1 und 2 stehen
+  immer ausdrücklich darin.
+- Unterjobs committen nur lokal. Sie pushen nicht und schreiben nicht ins Wiki.
+- Die Hauptsitzung liest den Diff, führt die Tests selbst aus und pusht erst danach.
+- Negative Ergebnisse werden gemeldet, Tests nicht passend gemacht.
