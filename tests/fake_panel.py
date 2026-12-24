@@ -299,7 +299,7 @@ class FakePanel:
         response = self._json(self._answer(path, entry.form))
         if broken is Broken.TRUNCATED:
             assert response.text is not None
-            return web.Response(text=response.text[: len(response.text) // 2])
+            return web.Response(text=response.text[:-10])
         return response
 
     def _basic_auth_ok(self, request: web.Request) -> bool:
