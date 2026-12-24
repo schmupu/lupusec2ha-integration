@@ -3,9 +3,9 @@
 Native Home Assistant integration (custom component, installable via HACS) for
 Lupusec alarm systems. It talks to the panel directly, without MQTT.
 
-**Status:** early development. There is nothing to install yet: the repository
-holds a skeleton without config flow or entities, a fake panel for tests and a
-feasibility study for moving the add-on's entities.
+**Status:** early development, not useful yet. The integration can be set up and
+reads the panel, but it has no entities. So far it has only been tested with a fake
+panel. It never sends commands.
 
 Until then, use the add-on: <https://github.com/schmupu/lupusec2ha>
 

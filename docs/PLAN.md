@@ -1,7 +1,7 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappe 0 umgesetzt, wartet auf Freigabe. Die Integration
-ist noch ein Gerüst ohne Funktion.
+Freigegeben am 24.12.2026. Status: Etappe 0 freigegeben, Etappe 1 umgesetzt und wartet auf
+Freigabe. Die Integration liest die Zentrale, hat aber noch keine Entitäten.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -40,6 +40,8 @@ tests/   docs/   hacs.json
 
 - `aiohttp`, eine Verbindung für Abfragen, bis zu vier für Befehle. Befehle
   desselben Geräts laufen nacheinander.
+- Stand Etappe 1: Der Client kann nur lesen. Befehlsverbindungen, Verfall und deren
+  Zeitlimits folgen mit den ersten Befehlen in Etappe 3.
 - Token-Gültigkeit 60 s. Nach 401/403 wird es einmal neu geholt.
 - Zeitlimit 5 s für Abfragen, 15 s für Befehle, 30 s für Nuki.
 - Befehle verfallen nach 10 s Wartezeit, bei Nuki nach 20 s.
@@ -49,14 +51,20 @@ tests/   docs/   hacs.json
 ### Config Flow und Optionen
 
 - Einrichtung: IP, Port, HTTPS, Benutzer, Passwort. Dazu Neuanmeldung und Ändern der Adresse.
-- Optionen: Abfrageintervall, freigegebene Steuerungen, Nuki-Türkontakt, Alarm-Code.
+- Optionen: Abfrageintervall (vorhanden). Freigegebene Steuerungen folgen in Etappe 3,
+  Nuki-Türkontakt und Alarm-Code in Etappe 6.
+- Die erste Zentrale erhält die Instanz `lupusec` wie beim Add-on, weitere `lupusec_2` usw.
+  Die Instanz ist Teil der `unique_id`.
 
 ### Coordinator
 
 - Schneller Zyklus standardmäßig 1 s, langsamer Zyklus 60 s (Thermostat-Offset, Nuki-Bridge).
 - Nach drei Fehlern in Folge sind die Entitäten nicht verfügbar, dann Wartezeit bis 30 s.
-- Nach Befehlen wird sofort nachgelesen. `async_request_refresh` reicht dafür nicht,
-  weil es auf 10 s bremst.
+- Lehnt die Zentrale die Anmeldung ab, fragt HA nach dem Passwort. Die Abfrage läuft
+  trotzdem weiter und die Rückfrage verschwindet, sobald es wieder klappt. Die Zentrale
+  lehnt nämlich gelegentlich auch gültige Anmeldungen ab.
+- Nach Befehlen wird sofort nachgelesen. `async_request_refresh` bremst auf 10 s,
+  `async_refresh` nicht. Es wartet einen laufenden Abruf ab und liest dann neu.
 - Erwartungswerte verhindern, dass Schalter nach einem Befehl kurz zurückspringen.
   Für Alarmzustände gibt es keine.
 
@@ -151,8 +159,8 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 
 | Etappe | Inhalt | Fertig, wenn | Status |
 |---|---|---|---|
-| 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | umgesetzt, Freigabe offen |
-| 1 | Client, Parser, Config Flow, Coordinator | Tests grün | offen |
+| 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | freigegeben |
+| 1 | Client, Parser, Config Flow, Coordinator | Tests grün | umgesetzt, Freigabe offen |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | offen |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | offen |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | offen |
