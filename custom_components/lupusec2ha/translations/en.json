@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the panel",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "Use HTTPS",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or host name of the panel, without http://.",
+          "port": "Usually 80, or 443 with HTTPS.",
+          "ssl": "The panel's self-signed certificate is not verified.",
+          "username": "Login of the panel's web interface. A user without write access is enough for reading."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "Use HTTPS",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or host name of the panel, without http://.",
+          "port": "Usually 80, or 443 with HTTPS.",
+          "ssl": "The panel's self-signed certificate is not verified.",
+          "username": "Login of the panel's web interface. A user without write access is enough for reading.",
+          "password": "Leave empty to keep the saved password."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The panel refuses the saved login.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The panel does not answer.",
+      "invalid_auth": "The panel refuses the login.",
+      "invalid_host": "This is not a valid host name or IP address.",
+      "invalid_response": "Something answers at this address, but not like a Lupusec panel."
+    },
+    "abort": {
+      "already_configured": "This panel is already set up.",
+      "reauth_successful": "Logged in again.",
+      "reconfigure_successful": "The connection was changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Poll interval"
+        },
+        "data_description": {
+          "scan_interval": "Pause between two status requests."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "The panel refuses the login."
+    },
+    "update_failed": {
+      "message": "Reading from the panel failed: {error}"
+    }
+  }
+}

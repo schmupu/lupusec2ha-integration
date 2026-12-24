@@ -2,6 +2,7 @@
   "domain": "lupusec2ha",
   "name": "lupusec2ha",
   "codeowners": ["@schmupu"],
+  "config_flow": true,
   "documentation": "https://github.com/schmupu/lupusec2ha-integration",
   "integration_type": "hub",
   "iot_class": "local_polling",

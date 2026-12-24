@@ -1,8 +1,18 @@
-"""The lupusec2ha integration.
+"""The lupusec2ha integration."""
 
-This is a skeleton. It has no config flow and no platforms yet, so Home Assistant
-cannot set it up.
+from homeassistant.core import HomeAssistant
 
-Keep this module free of Home Assistant imports at runtime: importing the
-``api`` subpackage executes it, and ``api`` must work without Home Assistant.
-"""
+from .coordinator import LupusecConfigEntry, LupusecCoordinator, create_client
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> bool:
+    """Connect to the panel. There are no platforms yet."""
+    coordinator = LupusecCoordinator(hass, entry, create_client(hass, entry.data))
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> bool:
+    """Unload; the coordinator stops with the entry."""
+    return True

@@ -194,6 +194,8 @@ class FakePanel:
         self.state_delay = 0.0  # seconds until a command changes the state
 
         self.requests: list[LoggedRequest] = []
+        self.peak = 0  # most requests ever handled at the same time
+        self._active = 0
         self._tokens: dict[str, float] = {}
         self._token_count = 0
         self._pending: list[tuple[float, Callable[[], None]]] = []
@@ -235,6 +237,14 @@ class FakePanel:
         return [request.path for request in self.requests]
 
     async def _handle(self, request: web.Request) -> web.StreamResponse:
+        self._active += 1
+        self.peak = max(self.peak, self._active)
+        try:
+            return await self._handle_one(request)
+        finally:
+            self._active -= 1
+
+    async def _handle_one(self, request: web.Request) -> web.StreamResponse:
         body = await request.text()
         entry = LoggedRequest(
             method=request.method,
@@ -325,7 +335,8 @@ class FakePanel:
                 return {"upicrows": copy.deepcopy(self.ir_devices)}
             case "/action/nukiGet":
                 return {
-                    "forms": {"nukiform": {"url1": self.nuki_url, "token1": "invented"}}
+                    # The secret first, so that a truncated answer still holds it.
+                    "forms": {"nukiform": {"token1": "invented", "url1": self.nuki_url}}
                 }
             case "/action/deviceEditThermoGet":
                 offset = self.thermo_offsets.get(form.get("id", ""))

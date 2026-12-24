@@ -33,11 +33,11 @@ def test_api_sources_do_not_import_home_assistant() -> None:
             assert not any(n.split(".")[0] == "homeassistant" for n in names), path
 
 
-def test_importing_api_does_not_load_home_assistant() -> None:
-    """The parent package must not pull in Home Assistant either."""
+def test_api_works_without_home_assistant() -> None:
+    """Imported on its own, as a separate library would be."""
     code = (
-        "import sys, custom_components.lupusec2ha.api; "
+        "import sys, api.client, api.snapshot; "
         "sys.exit(any(m.split('.')[0] == 'homeassistant' for m in sys.modules))"
     )
 
-    subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)  # noqa: S603
+    subprocess.run([sys.executable, "-c", code], cwd=INTEGRATION, check=True)  # noqa: S603

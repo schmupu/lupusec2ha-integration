@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit der Zentrale verbinden",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Zentrale, ohne http://.",
+          "port": "Üblich ist 80, mit HTTPS 443.",
+          "ssl": "Das selbstsignierte Zertifikat der Zentrale wird nicht geprüft.",
+          "username": "Anmeldung an der Weboberfläche der Zentrale. Zum Lesen reicht ein Benutzer ohne Schreibrecht."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Zentrale, ohne http://.",
+          "port": "Üblich ist 80, mit HTTPS 443.",
+          "ssl": "Das selbstsignierte Zertifikat der Zentrale wird nicht geprüft.",
+          "username": "Anmeldung an der Weboberfläche der Zentrale. Zum Lesen reicht ein Benutzer ohne Schreibrecht.",
+          "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu anmelden",
+        "description": "Die Zentrale lehnt die gespeicherte Anmeldung ab.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Zentrale antwortet nicht.",
+      "invalid_auth": "Die Zentrale lehnt die Anmeldung ab.",
+      "invalid_host": "Das ist kein gültiger Hostname und keine gültige IP-Adresse.",
+      "invalid_response": "Unter dieser Adresse antwortet etwas, aber nicht wie eine Lupusec-Zentrale."
+    },
+    "abort": {
+      "already_configured": "Diese Zentrale ist bereits eingerichtet.",
+      "reauth_successful": "Die Anmeldung war erfolgreich.",
+      "reconfigure_successful": "Die Verbindung wurde geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Abfrageintervall"
+        },
+        "data_description": {
+          "scan_interval": "Pause zwischen zwei Statusabfragen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Die Zentrale lehnt die Anmeldung ab."
+    },
+    "update_failed": {
+      "message": "Lesen von der Zentrale fehlgeschlagen: {error}"
+    }
+  }
+}
