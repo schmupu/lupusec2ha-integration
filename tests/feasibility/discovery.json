@@ -1,0 +1,427 @@
+{
+  "status_topic": "lupusec2ha/lupusec/status",
+  "devices": [
+    {
+      "config_topic": "homeassistant/device/lupusec2ha_lupusec_panel/config",
+      "config": {
+        "device": {
+          "identifiers": [
+            "lupusec2ha_lupusec_panel"
+          ],
+          "name": "Lupusec panel",
+          "manufacturer": "Lupus Electronic",
+          "model": "Control panel",
+          "configuration_url": "http://192.0.2.20"
+        },
+        "origin": {
+          "name": "lupusec2ha",
+          "sw_version": "0.5.3",
+          "support_url": "https://github.com/schmupu/lupusec2ha"
+        },
+        "availability": [
+          {
+            "topic": "lupusec2ha/lupusec/status"
+          }
+        ],
+        "availability_mode": "all",
+        "components": {
+          "arm1": {
+            "platform": "alarm_control_panel",
+            "name": "Area 1",
+            "unique_id": "lupusec2ha_lupusec_panel_arm1",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.arm1 | default(none) }}",
+            "command_topic": "lupusec2ha/lupusec/panel/cmd/arm1",
+            "code_arm_required": false,
+            "code_disarm_required": false,
+            "supported_features": [
+              "arm_away",
+              "arm_home",
+              "arm_night",
+              "arm_custom_bypass"
+            ]
+          },
+          "arm2": {
+            "platform": "alarm_control_panel",
+            "name": "Area 2",
+            "unique_id": "lupusec2ha_lupusec_panel_arm2",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.arm2 | default(none) }}",
+            "command_topic": "lupusec2ha/lupusec/panel/cmd/arm2",
+            "code_arm_required": false,
+            "code_disarm_required": false,
+            "supported_features": [
+              "arm_away",
+              "arm_home",
+              "arm_night",
+              "arm_custom_bypass"
+            ]
+          },
+          "mode1": {
+            "platform": "sensor",
+            "name": "Area 1 mode",
+            "unique_id": "lupusec2ha_lupusec_panel_mode1",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.mode1 | default(none) }}",
+            "device_class": "enum",
+            "icon": "mdi:shield-home",
+            "options": [
+              "disarmed",
+              "armed",
+              "home1",
+              "home2",
+              "home3"
+            ]
+          },
+          "mode2": {
+            "platform": "sensor",
+            "name": "Area 2 mode",
+            "unique_id": "lupusec2ha_lupusec_panel_mode2",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.mode2 | default(none) }}",
+            "device_class": "enum",
+            "icon": "mdi:shield-home",
+            "options": [
+              "disarmed",
+              "armed",
+              "home1",
+              "home2",
+              "home3"
+            ]
+          },
+          "alarm1": {
+            "platform": "binary_sensor",
+            "name": "Alarm area 1",
+            "unique_id": "lupusec2ha_lupusec_panel_alarm1",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.alarm1 | default(none) }}",
+            "device_class": "safety"
+          },
+          "alarm2": {
+            "platform": "binary_sensor",
+            "name": "Alarm area 2",
+            "unique_id": "lupusec2ha_lupusec_panel_alarm2",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.alarm2 | default(none) }}",
+            "device_class": "safety"
+          },
+          "doors_open": {
+            "platform": "binary_sensor",
+            "name": "Door contacts open",
+            "unique_id": "lupusec2ha_lupusec_panel_doors_open",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.doors_open | default(none) }}",
+            "device_class": "opening"
+          },
+          "battery": {
+            "platform": "binary_sensor",
+            "name": "Battery",
+            "unique_id": "lupusec2ha_lupusec_panel_battery",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.battery | default(none) }}",
+            "device_class": "battery",
+            "entity_category": "diagnostic"
+          },
+          "tamper": {
+            "platform": "binary_sensor",
+            "name": "Tamper",
+            "unique_id": "lupusec2ha_lupusec_panel_tamper",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.tamper | default(none) }}",
+            "device_class": "tamper",
+            "entity_category": "diagnostic"
+          },
+          "signal": {
+            "platform": "sensor",
+            "name": "Signal strength",
+            "unique_id": "lupusec2ha_lupusec_panel_signal",
+            "state_topic": "lupusec2ha/lupusec/panel/state",
+            "value_template": "{{ value_json.signal | default(none) }}",
+            "state_class": "measurement",
+            "icon": "mdi:signal",
+            "entity_category": "diagnostic",
+            "enabled_by_default": false
+          }
+        }
+      },
+      "state_topic": "lupusec2ha/lupusec/panel/state",
+      "state": {
+        "arm1": "disarmed",
+        "arm2": "disarmed",
+        "mode1": "disarmed",
+        "mode2": "disarmed",
+        "alarm1": "OFF",
+        "alarm2": "OFF",
+        "doors_open": "OFF",
+        "battery": "OFF",
+        "tamper": "OFF",
+        "signal": 1
+      }
+    },
+    {
+      "config_topic": "homeassistant/device/lupusec2ha_lupusec_1-001-04/config",
+      "config": {
+        "device": {
+          "identifiers": [
+            "lupusec2ha_lupusec_1-001-04"
+          ],
+          "name": "Test Contact",
+          "manufacturer": "Lupus Electronic",
+          "model": "Door/window contact",
+          "configuration_url": "http://192.0.2.20",
+          "serial_number": "1-001-04",
+          "hw_version": "XX:00aa0001",
+          "via_device": "lupusec2ha_lupusec_panel"
+        },
+        "origin": {
+          "name": "lupusec2ha",
+          "sw_version": "0.5.3",
+          "support_url": "https://github.com/schmupu/lupusec2ha"
+        },
+        "availability": [
+          {
+            "topic": "lupusec2ha/lupusec/status"
+          }
+        ],
+        "availability_mode": "all",
+        "components": {
+          "contact": {
+            "platform": "binary_sensor",
+            "name": "Contact",
+            "unique_id": "lupusec2ha_lupusec_1-001-04_contact",
+            "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+            "value_template": "{{ value_json.contact | default(none) }}",
+            "device_class": "opening"
+          },
+          "alarm": {
+            "platform": "binary_sensor",
+            "name": "Alarm",
+            "unique_id": "lupusec2ha_lupusec_1-001-04_alarm",
+            "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+            "value_template": "{{ value_json.alarm | default(none) }}",
+            "device_class": "safety",
+            "enabled_by_default": false
+          },
+          "battery": {
+            "platform": "binary_sensor",
+            "name": "Battery",
+            "unique_id": "lupusec2ha_lupusec_1-001-04_battery",
+            "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+            "value_template": "{{ value_json.battery | default(none) }}",
+            "device_class": "battery",
+            "entity_category": "diagnostic"
+          },
+          "tamper": {
+            "platform": "binary_sensor",
+            "name": "Tamper",
+            "unique_id": "lupusec2ha_lupusec_1-001-04_tamper",
+            "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+            "value_template": "{{ value_json.tamper | default(none) }}",
+            "device_class": "tamper",
+            "entity_category": "diagnostic"
+          },
+          "connectivity": {
+            "platform": "binary_sensor",
+            "name": "Connectivity",
+            "unique_id": "lupusec2ha_lupusec_1-001-04_connectivity",
+            "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+            "value_template": "{{ value_json.connectivity | default(none) }}",
+            "device_class": "connectivity",
+            "entity_category": "diagnostic"
+          },
+          "signal": {
+            "platform": "sensor",
+            "name": "Signal strength",
+            "unique_id": "lupusec2ha_lupusec_1-001-04_signal",
+            "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+            "value_template": "{{ value_json.signal | default(none) }}",
+            "state_class": "measurement",
+            "icon": "mdi:signal",
+            "entity_category": "diagnostic",
+            "enabled_by_default": false
+          }
+        }
+      },
+      "state_topic": "lupusec2ha/lupusec/1-001-04/state",
+      "state": {
+        "contact": "OFF",
+        "alarm": "OFF",
+        "battery": "OFF",
+        "tamper": "OFF",
+        "connectivity": "ON",
+        "signal": 7
+      }
+    },
+    {
+      "config_topic": "homeassistant/device/lupusec2ha_lupusec_1-003-48/config",
+      "config": {
+        "device": {
+          "identifiers": [
+            "lupusec2ha_lupusec_1-003-48"
+          ],
+          "name": "Test Plug",
+          "manufacturer": "Lupus Electronic",
+          "model": "Power switch meter",
+          "configuration_url": "http://192.0.2.20",
+          "serial_number": "1-003-48",
+          "hw_version": "XX:00aa0003",
+          "via_device": "lupusec2ha_lupusec_panel"
+        },
+        "origin": {
+          "name": "lupusec2ha",
+          "sw_version": "0.5.3",
+          "support_url": "https://github.com/schmupu/lupusec2ha"
+        },
+        "availability": [
+          {
+            "topic": "lupusec2ha/lupusec/status"
+          }
+        ],
+        "availability_mode": "all",
+        "components": {
+          "relay": {
+            "platform": "switch",
+            "name": null,
+            "unique_id": "lupusec2ha_lupusec_1-003-48_relay",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.relay | default(none) }}",
+            "device_class": "outlet",
+            "command_topic": "lupusec2ha/lupusec/1-003-48/cmd/power"
+          },
+          "power": {
+            "platform": "sensor",
+            "name": "Power",
+            "unique_id": "lupusec2ha_lupusec_1-003-48_power",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.power | default(none) }}",
+            "device_class": "power",
+            "unit_of_measurement": "W",
+            "state_class": "measurement"
+          },
+          "energy": {
+            "platform": "sensor",
+            "name": "Energy",
+            "unique_id": "lupusec2ha_lupusec_1-003-48_energy",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.energy | default(none) }}",
+            "device_class": "energy",
+            "unit_of_measurement": "kWh",
+            "state_class": "total_increasing"
+          },
+          "battery": {
+            "platform": "binary_sensor",
+            "name": "Battery",
+            "unique_id": "lupusec2ha_lupusec_1-003-48_battery",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.battery | default(none) }}",
+            "device_class": "battery",
+            "entity_category": "diagnostic"
+          },
+          "tamper": {
+            "platform": "binary_sensor",
+            "name": "Tamper",
+            "unique_id": "lupusec2ha_lupusec_1-003-48_tamper",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.tamper | default(none) }}",
+            "device_class": "tamper",
+            "entity_category": "diagnostic"
+          },
+          "connectivity": {
+            "platform": "binary_sensor",
+            "name": "Connectivity",
+            "unique_id": "lupusec2ha_lupusec_1-003-48_connectivity",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.connectivity | default(none) }}",
+            "device_class": "connectivity",
+            "entity_category": "diagnostic"
+          },
+          "signal": {
+            "platform": "sensor",
+            "name": "Signal strength",
+            "unique_id": "lupusec2ha_lupusec_1-003-48_signal",
+            "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+            "value_template": "{{ value_json.signal | default(none) }}",
+            "state_class": "measurement",
+            "icon": "mdi:signal",
+            "entity_category": "diagnostic",
+            "enabled_by_default": false
+          }
+        }
+      },
+      "state_topic": "lupusec2ha/lupusec/1-003-48/state",
+      "state": {
+        "relay": "OFF",
+        "power": 0,
+        "energy": 1,
+        "battery": "OFF",
+        "tamper": "OFF",
+        "connectivity": "ON",
+        "signal": 7
+      }
+    },
+    {
+      "config_topic": "homeassistant/device/lupusec2ha_lupusec_1-007-57/config",
+      "config": {
+        "device": {
+          "identifiers": [
+            "lupusec2ha_lupusec_1-007-57"
+          ],
+          "name": "Test Lock",
+          "manufacturer": "Lupus Electronic",
+          "model": "Nuki",
+          "configuration_url": "http://192.0.2.20",
+          "serial_number": "1-007-57",
+          "hw_version": "XX:00aa0007",
+          "via_device": "lupusec2ha_lupusec_panel"
+        },
+        "origin": {
+          "name": "lupusec2ha",
+          "sw_version": "0.5.3",
+          "support_url": "https://github.com/schmupu/lupusec2ha"
+        },
+        "availability": [
+          {
+            "topic": "lupusec2ha/lupusec/status"
+          }
+        ],
+        "availability_mode": "all",
+        "components": {
+          "door_lock": {
+            "platform": "lock",
+            "name": null,
+            "unique_id": "lupusec2ha_lupusec_1-007-57_door_lock",
+            "state_topic": "lupusec2ha/lupusec/1-007-57/state",
+            "value_template": "{{ value_json.door_lock | default(none) }}",
+            "icon": "mdi:door-closed-lock",
+            "command_topic": "lupusec2ha/lupusec/1-007-57/cmd/lock",
+            "payload_lock": "LOCK",
+            "payload_unlock": "UNLOCK",
+            "payload_open": "OPEN"
+          },
+          "door_open": {
+            "platform": "button",
+            "name": "Open door",
+            "unique_id": "lupusec2ha_lupusec_1-007-57_door_open",
+            "icon": "mdi:door-open",
+            "command_topic": "lupusec2ha/lupusec/1-007-57/cmd/lock",
+            "payload_press": "OPEN"
+          },
+          "battery": {
+            "platform": "binary_sensor",
+            "name": "Battery",
+            "unique_id": "lupusec2ha_lupusec_1-007-57_battery",
+            "state_topic": "lupusec2ha/lupusec/1-007-57/state",
+            "value_template": "{{ value_json.battery | default(none) }}",
+            "device_class": "battery",
+            "entity_category": "diagnostic"
+          }
+        }
+      },
+      "state_topic": "lupusec2ha/lupusec/1-007-57/state",
+      "state": {
+        "door_lock": "LOCKED",
+        "battery": "OFF"
+      }
+    }
+  ]
+}
