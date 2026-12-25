@@ -67,6 +67,162 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarm"
+      },
+      "alarm1": {
+        "name": "Alarm Bereich 1"
+      },
+      "alarm2": {
+        "name": "Alarm Bereich 2"
+      },
+      "battery": {
+        "name": "Batterie"
+      },
+      "carbon_monoxide": {
+        "name": "Kohlenmonoxid"
+      },
+      "condition": {
+        "name": "Allgemeinzustand"
+      },
+      "connectivity": {
+        "name": "Verbindung"
+      },
+      "contact": {
+        "name": "Kontakt"
+      },
+      "doors_open": {
+        "name": "Türkontakte offen"
+      },
+      "glass_break": {
+        "name": "Glasbruch"
+      },
+      "gsm": {
+        "name": "GSM-Störung"
+      },
+      "heat": {
+        "name": "Hitze"
+      },
+      "interference": {
+        "name": "Funkstörung"
+      },
+      "mains": {
+        "name": "Netzausfall"
+      },
+      "motion": {
+        "name": "Bewegung"
+      },
+      "panic": {
+        "name": "Panik"
+      },
+      "shock": {
+        "name": "Erschütterung"
+      },
+      "smoke": {
+        "name": "Rauch"
+      },
+      "switch": {
+        "name": "Zustand"
+      },
+      "tamper": {
+        "name": "Sabotage"
+      },
+      "water": {
+        "name": "Wasser"
+      }
+    },
+    "sensor": {
+      "alarm_type": {
+        "name": "Alarmart"
+      },
+      "brightness": {
+        "name": "Helligkeit"
+      },
+      "co2": {
+        "name": "CO₂"
+      },
+      "energy": {
+        "name": "Energie"
+      },
+      "gust_speed": {
+        "name": "Böengeschwindigkeit"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "illuminance": {
+        "name": "Beleuchtungsstärke"
+      },
+      "lock": {
+        "name": "Schlosszustand",
+        "state": {
+          "open": "Offen",
+          "locked": "Verriegelt",
+          "unlocked": "Entriegelt"
+        }
+      },
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "manual": "Manuell",
+          "auto": "Automatik",
+          "off": "Aus"
+        }
+      },
+      "mode1": {
+        "name": "Modus Bereich 1",
+        "state": {
+          "disarmed": "Unscharf",
+          "armed": "Scharf",
+          "home1": "Home 1",
+          "home2": "Home 2",
+          "home3": "Home 3"
+        }
+      },
+      "mode2": {
+        "name": "Modus Bereich 2",
+        "state": {
+          "disarmed": "Unscharf",
+          "armed": "Scharf",
+          "home1": "Home 1",
+          "home2": "Home 2",
+          "home3": "Home 3"
+        }
+      },
+      "noise": {
+        "name": "Lautstärke"
+      },
+      "position": {
+        "name": "Position"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "pressure": {
+        "name": "Luftdruck"
+      },
+      "setpoint": {
+        "name": "Solltemperatur"
+      },
+      "signal": {
+        "name": "Signalstärke"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "valve": {
+        "name": "Ventilstellung"
+      },
+      "wind_angle": {
+        "name": "Windrichtung"
+      },
+      "wind_speed": {
+        "name": "Windgeschwindigkeit"
+      }
+    }
+  },
   "exceptions": {
     "invalid_auth": {
       "message": "Die Zentrale lehnt die Anmeldung ab."

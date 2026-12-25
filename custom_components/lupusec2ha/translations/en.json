@@ -67,6 +67,162 @@
       }
     }
   },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarm"
+      },
+      "alarm1": {
+        "name": "Alarm area 1"
+      },
+      "alarm2": {
+        "name": "Alarm area 2"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "carbon_monoxide": {
+        "name": "Carbon monoxide"
+      },
+      "condition": {
+        "name": "Condition"
+      },
+      "connectivity": {
+        "name": "Connectivity"
+      },
+      "contact": {
+        "name": "Contact"
+      },
+      "doors_open": {
+        "name": "Door contacts open"
+      },
+      "glass_break": {
+        "name": "Glass break"
+      },
+      "gsm": {
+        "name": "GSM problem"
+      },
+      "heat": {
+        "name": "Heat"
+      },
+      "interference": {
+        "name": "Radio interference"
+      },
+      "mains": {
+        "name": "Mains power failure"
+      },
+      "motion": {
+        "name": "Motion"
+      },
+      "panic": {
+        "name": "Panic"
+      },
+      "shock": {
+        "name": "Shock"
+      },
+      "smoke": {
+        "name": "Smoke"
+      },
+      "switch": {
+        "name": "State"
+      },
+      "tamper": {
+        "name": "Tamper"
+      },
+      "water": {
+        "name": "Water"
+      }
+    },
+    "sensor": {
+      "alarm_type": {
+        "name": "Alarm type"
+      },
+      "brightness": {
+        "name": "Brightness"
+      },
+      "co2": {
+        "name": "CO₂"
+      },
+      "energy": {
+        "name": "Energy"
+      },
+      "gust_speed": {
+        "name": "Gust speed"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "illuminance": {
+        "name": "Illuminance"
+      },
+      "lock": {
+        "name": "Lock state",
+        "state": {
+          "open": "Open",
+          "locked": "Locked",
+          "unlocked": "Unlocked"
+        }
+      },
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "manual": "Manual",
+          "auto": "Auto",
+          "off": "Off"
+        }
+      },
+      "mode1": {
+        "name": "Area 1 mode",
+        "state": {
+          "disarmed": "Disarmed",
+          "armed": "Armed",
+          "home1": "Home 1",
+          "home2": "Home 2",
+          "home3": "Home 3"
+        }
+      },
+      "mode2": {
+        "name": "Area 2 mode",
+        "state": {
+          "disarmed": "Disarmed",
+          "armed": "Armed",
+          "home1": "Home 1",
+          "home2": "Home 2",
+          "home3": "Home 3"
+        }
+      },
+      "noise": {
+        "name": "Noise"
+      },
+      "position": {
+        "name": "Position"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "setpoint": {
+        "name": "Target temperature"
+      },
+      "signal": {
+        "name": "Signal strength"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "valve": {
+        "name": "Valve position"
+      },
+      "wind_angle": {
+        "name": "Wind direction"
+      },
+      "wind_speed": {
+        "name": "Wind speed"
+      }
+    }
+  },
   "exceptions": {
     "invalid_auth": {
       "message": "The panel refuses the login."

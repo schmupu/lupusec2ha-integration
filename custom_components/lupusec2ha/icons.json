@@ -1,0 +1,36 @@
+{
+  "entity": {
+    "sensor": {
+      "alarm_type": {
+        "default": "mdi:alarm-light-outline"
+      },
+      "brightness": {
+        "default": "mdi:brightness-6"
+      },
+      "lock": {
+        "default": "mdi:door-closed-lock"
+      },
+      "mode": {
+        "default": "mdi:thermostat"
+      },
+      "mode1": {
+        "default": "mdi:shield-home"
+      },
+      "mode2": {
+        "default": "mdi:shield-home"
+      },
+      "position": {
+        "default": "mdi:window-shutter"
+      },
+      "signal": {
+        "default": "mdi:signal"
+      },
+      "valve": {
+        "default": "mdi:valve"
+      },
+      "wind_angle": {
+        "default": "mdi:compass"
+      }
+    }
+  }
+}

@@ -142,7 +142,7 @@ async def test_unavailable_after_three_failures_and_back(
     for _ in range(6):
         await coordinator.async_refresh()
         success.append(coordinator.last_update_success)
-        pauses.append(coordinator._retry_after)
+        pauses.append(getattr(coordinator.last_exception, "retry_after", None))
     assert success == [True, True, False, False, False, False]
     assert pauses == [None, None, 8, 16, 30, 30]
     assert coordinator.data == data

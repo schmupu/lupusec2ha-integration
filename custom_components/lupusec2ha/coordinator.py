@@ -30,7 +30,8 @@ from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 OFFLINE_AFTER: Final = 3
-"""Failed cycles in a row until the entities become unavailable."""
+"""Failed cycles in a row until the entities become unavailable. The same goes for a
+device that is missing in the panel's answers."""
 MAX_PAUSE: Final = 30.0
 """Longest pause between two tries while the panel does not answer."""
 SLOW_INTERVAL: Final = 60.0
@@ -84,6 +85,10 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
         self._nuki_reachable: bool | None = None
         self._slow_task: asyncio.Task[None] | None = None
         self._slow_due = 0.0
+        self._missing: dict[str, int] = {}
+        self.known_entities: set[str] = set()
+        """Unique ids of the entities created so far."""
+        self.panel_device_id: str | None = None
 
     @override
     async def _async_update_data(self) -> Snapshot:
@@ -91,6 +96,8 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
             snapshot = await self._read()
         except LupusecError as err:
             return await self._handle_failure(err)
+        if self._loaded:
+            self._bridge_gaps(snapshot)
         self._loaded = True
         if self._failures:
             self._failures = 0
@@ -102,6 +109,18 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
         rows = await self.client.async_get_rows()
         self._start_slow_read(rows)
         return build_snapshot(panel, rows, self._forms, self._nuki_reachable)
+
+    def _bridge_gaps(self, snapshot: Snapshot) -> None:
+        """Keep a device that is suddenly missing for a moment."""
+        missing = {}
+        for device_id, device in self.data.devices.items():
+            if device_id in snapshot.devices:
+                continue
+            count = self._missing.get(device_id, 0) + 1
+            if count < OFFLINE_AFTER:
+                missing[device_id] = count
+                snapshot.devices[device_id] = device
+        self._missing = missing
 
     async def _handle_failure(self, err: LupusecError) -> Snapshot:
         """Keep the last data at first: single requests do fail now and then."""
