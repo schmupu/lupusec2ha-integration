@@ -27,7 +27,7 @@ Native Home Assistant integration (`lupusec2ha`) for Lupusec alarm systems (XT1 
 | Radiator thermostats, with temperature offset | climate, number | yes |
 | Buttons of an IR remote | button | yes |
 | Alarm, two areas with four modes | alarm control panel | yes |
-| Nuki lock, with door opener | lock, button | yes, except the link to a door contact |
+| Nuki lock, with door opener | lock, button | yes; turning the lock by hand shows with a delay, as the panel reports it late |
 
 HTTP and HTTPS both work on a real panel. If you own other devices or another panel model, please [open an issue](https://github.com/schmupu/lupusec2ha-integration/issues) and tell us what works and what does not.
 

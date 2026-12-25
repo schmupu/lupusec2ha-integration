@@ -11,6 +11,6 @@ First version with a number, meant for the move from the add-on [lupusec2ha](htt
 - Moves the add-on's entities to the integration and back. Entity ids, history, areas, labels and names stay, and so do rooms and scenes in Apple Home.
 - User interface in English and German.
 
-**Not tested on a real panel yet:** shutters, dimmers other than Philips Hue, and the link between a lock and a door contact.
+**Not tested on a real panel yet:** shutters, and dimmers other than Philips Hue.
 
 **Good to know:** names that you did not set yourself come from the integration's translation after the move, in German for example "Kontakt" instead of "Contact". Check voice assistants and dashboards that use names.
