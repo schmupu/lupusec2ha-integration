@@ -25,6 +25,7 @@ Grundlage: Add-on 0.5.3 (Commit `6f126b9`) und der Quellcode von Home Assistant
 | Gleiche `unique_id` wie das Add-on | Voraussetzung für den Umzug |
 | Alarmzustand erst nach Meldung der Zentrale | Das Add-on zeigt `disarmed` schon vor der Antwort. Automationen könnten dadurch ein Schloss öffnen, obwohl das Unscharfschalten scheitert |
 | `lock` und `alarm` nur nach Freigabe | sicherheitskritisch |
+| Anzeigename „Lupusec Alarm System“, Domain bleibt `lupusec2ha` | verständlicher in HA und HACS; die Domain zu ändern bräche den Umzug |
 | Alarm-Code nur als gesalzener Hash | der Code ist nirgends im Klartext gespeichert |
 
 ## 2. Architektur
@@ -248,6 +249,12 @@ Rückweg. Ein Skript bei gestopptem HA entfällt.
 
 Erprobt mit einer echten Bridge ohne iPhone: 43 Geräte, keine geänderte Nummer. Offen ist die
 Probe mit einem iPhone auf der VM.
+
+### Danach
+
+Der Umzug wird nur einmal gebraucht. Vorschlag: `migration.py`, `homekit_ids.py` und die
+Menüpunkte entfallen in einer späteren Version, sobald der Umzug im produktiven HA gelungen
+ist und der Rückweg nicht mehr gebraucht wird.
 
 ## 5. Tests
 

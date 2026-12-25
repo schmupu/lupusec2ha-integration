@@ -1,6 +1,6 @@
 {
   "domain": "lupusec2ha",
-  "name": "lupusec2ha",
+  "name": "Lupusec Alarm System",
   "after_dependencies": [
     "automation",
     "mqtt",

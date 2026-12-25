@@ -58,7 +58,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "lupusec2ha",
+        "title": "Lupusec Alarm System",
         "menu_options": {
           "settings": "Einstellungen",
           "to_integration": "Umzug vom Add-on",
