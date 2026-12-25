@@ -64,7 +64,7 @@
         },
         "data_description": {
           "scan_interval": "Pause between two status requests.",
-          "controls": "Controls that are not allowed become read-only sensors. They need a panel user with write access."
+          "controls": "Controls that are not allowed become read-only sensors, IR remote buttons disappear. Controls need a panel user with write access."
         }
       }
     }
@@ -133,6 +133,11 @@
       },
       "water": {
         "name": "Water"
+      }
+    },
+    "number": {
+      "offset": {
+        "name": "Temperature offset"
       }
     },
     "sensor": {
@@ -246,7 +251,10 @@
     "controls": {
       "options": {
         "switch": "Switches",
-        "light": "Lights"
+        "light": "Lights",
+        "cover": "Shutters",
+        "climate": "Thermostats",
+        "remote": "IR remote buttons"
       }
     }
   }

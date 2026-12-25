@@ -414,7 +414,10 @@ class FakePanel:
                 return self._execute(form.get("exec", ""))
         row = self.device(form.get("id", ""))
         if path == "/action/deviceDoUPICPost":
-            return any(r["id"] == form.get("id") for r in self.ir_devices)
+            button = f"mode_name_{form.get('mode')}"
+            return any(
+                r["id"] == form.get("id") and r.get(button) for r in self.ir_devices
+            )
         if row is None:
             return False
         match path:
@@ -490,7 +493,8 @@ class FakePanel:
                 replace(r"(TRV_SETPOINT\}) [\d.]+", rf"\g<1> {celsius:g}")
             case "t_schd_setting":
                 mode = "AUTO" if form["thermo_schd_setting"] == "1" else "MANUAL"
-                replace(r"TRV_(AUTO|MANUAL|OFF)\}", f"TRV_{mode}}}")
+                # A thermostat that is off stays off.
+                replace(r"TRV_(AUTO|MANUAL)\}", f"TRV_{mode}}}")
             case "t_mode":
                 mode = "OFF" if form["thermo_mode"] == "0" else "MANUAL"
                 replace(r"TRV_(AUTO|MANUAL|OFF)\}", f"TRV_{mode}}}")

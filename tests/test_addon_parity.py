@@ -2,7 +2,8 @@
 
 ``addon_entities.json`` was written by the add-on's own code (0.5.3) without any
 control enabled, from invented devices. ``addon_controls.json`` holds the entities
-with switches and lights enabled, and what the add-on sends and expects.
+with the controls enabled that are on by default, and what the add-on sends and
+expects.
 """
 
 import json
@@ -12,20 +13,36 @@ from typing import Any
 from homeassistant.const import Platform
 import pytest
 
-from custom_components.lupusec2ha import binary_sensor, light, sensor, switch
+from custom_components.lupusec2ha import (
+    binary_sensor,
+    button,
+    climate,
+    cover,
+    light,
+    number,
+    sensor,
+    switch,
+)
 from custom_components.lupusec2ha.api.commands import (
     Brightness,
     Color,
     ColorTemperature,
     Command,
+    Movement,
     Power,
+    PressButton,
     Request,
+    Setpoint,
+    SetThermostatMode,
+    Shutter,
+    TemperatureOffset,
+    ThermostatMode,
     expected_after,
-    request_for,
+    requests_for,
 )
 from custom_components.lupusec2ha.api.models import Device, panel_as_device
 from custom_components.lupusec2ha.api.parse import normalize_device, normalize_panel
-from custom_components.lupusec2ha.const import Control
+from custom_components.lupusec2ha.const import DEFAULT_CONTROLS, Control
 
 HERE = Path(__file__).parent
 INTEGRATION = HERE.parent / "custom_components" / "lupusec2ha"
@@ -34,6 +51,15 @@ TEXTS: dict[str, Any] = json.loads((INTEGRATION / "translations/en.json").read_t
 CONTROLS: dict[str, Any] = json.loads((HERE / "addon_controls.json").read_text())
 ICONS: dict[str, Any] = json.loads((INTEGRATION / "icons.json").read_text())
 PLATFORMS = {Platform.BINARY_SENSOR: binary_sensor, Platform.SENSOR: sensor}
+CONTROL_PLATFORMS = {
+    Platform.BUTTON: button,
+    Platform.CLIMATE: climate,
+    Platform.COVER: cover,
+    Platform.LIGHT: light,
+    Platform.NUMBER: number,
+    Platform.SWITCH: switch,
+}
+MOVEMENTS = {"up": Movement.UP, "down": Movement.DOWN, "stop": Movement.STOP}
 
 
 def _entities(family: str) -> dict[str, dict[str, Any]]:
@@ -96,24 +122,28 @@ def test_same_panel_values(sample: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize("family", CONTROLS["entities"])
-def test_same_entities_with_switches_and_lights(family: str) -> None:
-    device = Device("x", "x", 0, "x", family, "x")
-    platforms = PLATFORMS | {Platform.LIGHT: light, Platform.SWITCH: switch}
+def test_same_entities_with_controls(family: str) -> None:
+    device = Device("x", "x", 0, "x", family, "x", values={"mode_17": "Power"})
+    platforms = PLATFORMS | CONTROL_PLATFORMS
     offered = [
         [platform, item.key]
         for platform, module in platforms.items()
         for item in module.descriptions(device)
-        if item.offered_with({Control.SWITCH, Control.LIGHT})
+        if item.offered_with(set(DEFAULT_CONTROLS))
     ]
 
     assert sorted(offered) == CONTROLS["entities"][family]
 
 
 @pytest.mark.parametrize(
-    "sample", CONTROLS["commands"], ids=lambda s: str(s["command"].values())
+    "sample",
+    CONTROLS["commands"],
+    ids=lambda s: str([*s["command"].values(), *s["device"]["values"].values()]),
 )
 def test_same_commands(sample: dict[str, Any]) -> None:
-    device = Device("1-004-74", "ZS:00aa0004", 74, "x", "type_hue", "x", 1, 4)
+    device = Device(
+        "x", "ZS:00aa0004", 0, "x", area=1, zone=4, name="x", **sample["device"]
+    )
     match sample["command"]:
         case {"kind": "power", "on": on}:
             command: Command = Power(on)
@@ -123,10 +153,22 @@ def test_same_commands(sample: dict[str, Any]) -> None:
             command = Color(hue, saturation)
         case {"kind": "colorTemp", "kelvin": kelvin}:
             command = ColorTemperature(kelvin)
+        case {"kind": "shutter", "action": action}:
+            command = Shutter(MOVEMENTS[action])
+        case {"kind": "setpoint", "celsius": celsius}:
+            command = Setpoint(celsius)
+        case {"kind": "thermoMode", "mode": mode}:
+            command = SetThermostatMode(ThermostatMode(mode))
+        case {"kind": "thermoOffset", "celsius": celsius}:
+            command = TemperatureOffset(celsius)
+        case {"kind": "ir", "mode": number_}:
+            command = PressButton(number_)
         case _:
             pytest.fail("unknown command")
 
-    assert request_for(device, command) == Request(sample["path"], sample["form"])
+    assert requests_for(device, command) == tuple(
+        Request(r["path"], r["form"]) for r in sample["requests"]
+    )
     expected = {item.key: item.value for item in expected_after(command)}
     assert expected == sample["expected"]
 
@@ -146,6 +188,9 @@ def test_translations_are_complete_and_used() -> None:
                     assert text["name"]
                     assert set(text.get("state", {})) == set(states)
 
+    used[Platform.NUMBER] = {"offset"}
+
     for texts in (TEXTS, german):
+        assert texts["entity"][Platform.NUMBER]["offset"]["name"]
         assert {p: set(t) for p, t in texts["entity"].items()} == used
         assert set(texts["selector"]["controls"]["options"]) == set(Control)

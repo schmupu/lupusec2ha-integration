@@ -197,5 +197,5 @@ class LupusecBinarySensor(LupusecEntity, BinarySensorEntity):
     @property
     @override
     def is_on(self) -> bool | None:
-        current = self.value
+        current = self.panel_value
         return None if current is None else bool(current)

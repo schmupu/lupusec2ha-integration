@@ -1,8 +1,8 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 bis 2 freigegeben. Etappe 3 ist umgesetzt
-und gegen die Fake-Zentrale geprüft, die Freigabe ist offen. An der echten Anlage wurde
-noch nichts geschaltet.
+Freigegeben am 24.12.2026. Status: Etappen 0 bis 3 freigegeben, Schalter und Licht sind
+an der echten Anlage getestet. Etappe 4 ist umgesetzt und gegen die Fake-Zentrale
+geprüft, der Test auf der VM und die Freigabe sind offen.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -52,8 +52,8 @@ tests/   docs/   hacs.json
 ### Config Flow und Optionen
 
 - Einrichtung: IP, Port, HTTPS, Benutzer, Passwort. Dazu Neuanmeldung und Ändern der Adresse.
-- Optionen: Abfrageintervall und freigegebene Steuerungen (bisher Schalter und Licht,
-  beide wie beim Add-on ab Werk an). Nuki-Türkontakt und Alarm-Code folgen in Etappe 6.
+- Optionen: Abfrageintervall und freigegebene Steuerungen (Schalter, Licht, Rollladen,
+  Thermostat, IR-Tasten; alle wie beim Add-on ab Werk an). Nuki-Türkontakt und Alarm-Code folgen in Etappe 6.
 - Die erste Zentrale erhält die Instanz `lupusec` wie beim Add-on, weitere `lupusec_2` usw.
   Die Instanz ist Teil der `unique_id`.
 
@@ -87,12 +87,26 @@ gilt die volle Haltezeit. Sonst hält die Integration bei schnellem Ein-Aus den 
 Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in diesen 10 bis
 15 s zusätzlich von Hand schaltet, sieht das erst danach.
 
+### Thermostat, Rollladen und IR (Etappe 4)
+
+- **Thermostat:** Solltemperatur 4,5 bis 30 °C, Modus Aus, Heizen (manuell) oder
+  Automatik, dazu der Temperatur-Offset als Zahl. Ein ausgeschalteter Thermostat wird vor
+  dem Moduswechsel erst eingeschaltet. Wartende Moduswechsel werden deshalb nie
+  übersprungen, wartende Solltemperaturen schon.
+- **Offset:** steht in einem Formular, das sonst nur jede Minute gelesen wird. Nach einer
+  Änderung wird es mit nachgelesen.
+- **Rollladen:** Die Zentrale meldet keinen brauchbaren Zustand. Angezeigt wird der letzte
+  erfolgreiche Befehl, nach einem Neustart „unbekannt“. Anders als beim Add-on ersetzt ein
+  neuer Befehl einen noch wartenden, damit „Stopp“ nicht hinter alten Fahrten ansteht.
+- **IR:** je Gerät der Fernbedienung ein HA-Gerät, je benannter Taste ein Button. Jeder
+  Druck wird gesendet, alle Geräte einer Fernbedienung laufen nacheinander.
+
 ### Plattformen
 
 `binary_sensor`, `sensor`, `switch`, `light`, `cover`, `climate`, `number`, `button`,
 `lock`, `alarm_control_panel`.
 
-Stand Etappe 3: `binary_sensor`, `sensor`, `switch` und `light`. Was nicht freigegeben ist
+Stand Etappe 4: alle außer `lock` und `alarm_control_panel`. Was nicht freigegeben ist
 oder noch fehlt, zeigen nur lesende Entitäten, wie beim Add-on ohne Steuerung. Jede
 Entität erscheint mit ihrem ersten Wert. `tests/addon_entities.json` stammt aus dem Code
 des Add-ons und ist der Sollwert für Entitäten und Werte.
@@ -191,8 +205,8 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | freigegeben |
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
-| 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | umgesetzt, Freigabe offen |
-| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | offen |
+| 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
+| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | umgesetzt, VM-Test offen |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |

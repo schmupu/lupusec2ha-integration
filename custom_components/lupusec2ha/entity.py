@@ -7,7 +7,7 @@ from typing import Any
 
 from homeassistant.const import Platform
 from homeassistant.core import callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -68,9 +68,25 @@ def device_fields(coordinator: LupusecCoordinator, device: Device) -> dict[str, 
         fields["serial_number"] = device.id
         if device.panel_id != device.id:
             fields["hw_version"] = device.panel_id
-        if coordinator.panel_device_id:
-            fields["via_device_id"] = coordinator.panel_device_id
+        if via := _via_device_id(coordinator, device):
+            fields["via_device_id"] = via
     return fields
+
+
+def _via_device_id(coordinator: LupusecCoordinator, device: Device) -> str | None:
+    """The panel, or the IR remote an appliance belongs to."""
+    parent = device.parent_id and coordinator.data.device(device.parent_id)
+    if not parent:
+        return coordinator.panel_device_id
+    # Its own entities may not have been created yet.
+    entry_id = coordinator.config_entry.entry_id
+    return (
+        dr.async_get(coordinator.hass)
+        .async_get_or_create(
+            config_entry_id=entry_id, **device_fields(coordinator, parent)
+        )
+        .id
+    )
 
 
 class LupusecEntity(CoordinatorEntity[LupusecCoordinator]):
@@ -110,7 +126,7 @@ class LupusecEntity(CoordinatorEntity[LupusecCoordinator]):
         await self.coordinator.commander.async_send(self._device_id, *commands)
 
     @property
-    def value(self) -> Scalar | None:
+    def panel_value(self) -> Scalar | None:
         """The current value, ``None`` if the panel does not report it."""
         device = self.device
         return None if device is None else self.entity_description.value_fn(device)
@@ -120,6 +136,22 @@ def _unique_id(
     coordinator: LupusecCoordinator, device: Device, description: LupusecDescription
 ) -> str:
     return f"{node_id(coordinator.config_entry, device.id)}_{description.key}"
+
+
+@callback
+def _remove(registry: er.EntityRegistry, entity_id: str, device: Device) -> None:
+    """Remove an entity, and an IR appliance along with its last button."""
+    entry = registry.async_get(entity_id)
+    registry.async_remove(entity_id)
+    if (
+        entry
+        and entry.device_id
+        and device.parent_id
+        and not er.async_entries_for_device(
+            registry, entry.device_id, include_disabled_entities=True
+        )
+    ):
+        dr.async_get(registry.hass).async_remove_device(entry.device_id)
 
 
 @callback
@@ -150,7 +182,7 @@ def async_add_lupusec_entities[DescriptionT: LupusecDescription](
                 entity_id = registry.async_get_entity_id(platform, DOMAIN, unique_id)
                 if not description.offered_with(coordinator.controls):
                     if entity_id:
-                        registry.async_remove(entity_id)
+                        _remove(registry, entity_id, device)
                     continue
                 if description.value_fn(device) is None and entity_id is None:
                     continue

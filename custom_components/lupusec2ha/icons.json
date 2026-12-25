@@ -1,5 +1,15 @@
 {
   "entity": {
+    "button": {
+      "ir": {
+        "default": "mdi:remote"
+      }
+    },
+    "number": {
+      "offset": {
+        "default": "mdi:thermometer-plus"
+      }
+    },
     "sensor": {
       "alarm_type": {
         "default": "mdi:alarm-light-outline"

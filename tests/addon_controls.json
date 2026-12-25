@@ -636,6 +636,10 @@
     "tamper"
    ],
    [
+    "cover",
+    "cover"
+   ],
+   [
     "sensor",
     "level"
    ],
@@ -812,6 +816,14 @@
     "tamper"
    ],
    [
+    "climate",
+    "climate"
+   ],
+   [
+    "number",
+    "offset"
+   ],
+   [
     "sensor",
     "mode"
    ],
@@ -853,120 +865,190 @@
     "sensor",
     "signal"
    ]
+  ],
+  "type_ir_appliance": [
+   [
+    "button",
+    "mode_17"
+   ]
   ]
  },
  "commands": [
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "power",
     "on": true
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&sw=on&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&sw=on&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "power",
     "on": false
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&sw=off&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&sw=off&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": false
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "brightness",
     "percent": 1
    },
-   "path": "/action/deviceSwitchDimmerPost",
-   "form": {
-    "id": "ZS:00aa0004",
-    "level": "1"
-   },
+   "requests": [
+    {
+     "path": "/action/deviceSwitchDimmerPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "level": "1"
+     }
+    }
+   ],
    "expected": {
     "level": 1,
     "status_ex": true
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "brightness",
     "percent": 33
    },
-   "path": "/action/deviceSwitchDimmerPost",
-   "form": {
-    "id": "ZS:00aa0004",
-    "level": "33"
-   },
+   "requests": [
+    {
+     "path": "/action/deviceSwitchDimmerPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "level": "33"
+     }
+    }
+   ],
    "expected": {
     "level": 33,
     "status_ex": true
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "brightness",
     "percent": 50
    },
-   "path": "/action/deviceSwitchDimmerPost",
-   "form": {
-    "id": "ZS:00aa0004",
-    "level": "50"
-   },
+   "requests": [
+    {
+     "path": "/action/deviceSwitchDimmerPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "level": "50"
+     }
+    }
+   ],
    "expected": {
     "level": 50,
     "status_ex": true
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "brightness",
     "percent": 99
    },
-   "path": "/action/deviceSwitchDimmerPost",
-   "form": {
-    "id": "ZS:00aa0004",
-    "level": "99"
-   },
+   "requests": [
+    {
+     "path": "/action/deviceSwitchDimmerPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "level": "99"
+     }
+    }
+   ],
    "expected": {
     "level": 99,
     "status_ex": true
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "brightness",
     "percent": 100
    },
-   "path": "/action/deviceSwitchDimmerPost",
-   "form": {
-    "id": "ZS:00aa0004",
-    "level": "100"
-   },
+   "requests": [
+    {
+     "path": "/action/deviceSwitchDimmerPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "level": "100"
+     }
+    }
+   ],
    "expected": {
     "level": 100,
     "status_ex": true
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 0,
     "sat": 0
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=0,0,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=0,0,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 0,
@@ -975,15 +1057,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 0,
     "sat": 100
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=0,254,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=0,254,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 0,
@@ -992,15 +1082,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 1,
     "sat": 1
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=0,2,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=0,2,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 1,
@@ -1009,15 +1107,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 30,
     "sat": 55
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=21,139,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=21,139,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 30,
@@ -1026,15 +1132,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 119,
     "sat": 73
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=83,185,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=83,185,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 119,
@@ -1043,15 +1157,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 240,
     "sat": 99
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=169,251,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=169,251,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 240,
@@ -1060,15 +1182,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 359,
     "sat": 50
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=253,127,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=253,127,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 359,
@@ -1077,15 +1207,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 360,
     "sat": 100
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=254,254,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=254,254,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 360,
@@ -1094,15 +1232,23 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "color",
     "hue": 210.6,
     "sat": 41.2
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=148,104,-1,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=148,104,-1,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "hue": 210.6,
@@ -1111,14 +1257,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 2000
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,500,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,500,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 2000,
@@ -1126,14 +1280,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 2200
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,500,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,500,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 2200,
@@ -1141,14 +1303,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 2201
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,499,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,499,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 2201,
@@ -1156,14 +1326,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 2700
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,461,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,461,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 2700,
@@ -1171,14 +1349,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 3456
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,403,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,403,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 3456,
@@ -1186,14 +1372,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 4000
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,361,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,361,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 4000,
@@ -1201,14 +1395,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 5000
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,284,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,284,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 5000,
@@ -1216,14 +1418,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 6499
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 6499,
@@ -1231,14 +1441,22 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 6500
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 6500,
@@ -1246,19 +1464,898 @@
    }
   },
   {
+   "device": {
+    "family": "type_hue",
+    "values": {}
+   },
    "command": {
     "kind": "colorTemp",
     "kelvin": 7000
    },
-   "path": "/action/haExecutePost",
-   "form": {
-    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
-   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
+     }
+    }
+   ],
    "expected": {
     "status_ex": true,
     "ctempk": 7000,
     "hue_cmode": 2
    }
+  },
+  {
+   "device": {
+    "family": "type_shutter",
+    "values": {}
+   },
+   "command": {
+    "kind": "shutter",
+    "action": "up"
+   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&shutter=on"
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "device": {
+    "family": "type_shutter",
+    "values": {}
+   },
+   "command": {
+    "kind": "shutter",
+    "action": "down"
+   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&shutter=off"
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "device": {
+    "family": "type_shutter",
+    "values": {}
+   },
+   "command": {
+    "kind": "shutter",
+    "action": "stop"
+   },
+   "requests": [
+    {
+     "path": "/action/haExecutePost",
+     "form": {
+      "exec": "a=1&z=4&shutter=stop"
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 3
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "450"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 4.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 4.5
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "450"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 4.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 4.74
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "450"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 4.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 4.75
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "500"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 18
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "1800"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 18
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 20.2
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "2000"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 20
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 20.25
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "2050"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 20.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 21.5
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "2150"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 21.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 21.75
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "2200"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 22
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 29.9
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "3000"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 30
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 30
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "3000"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 30
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "setpoint",
+    "celsius": 35
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_setpoint",
+      "thermo_setpoint": "3000"
+     }
+    }
+   ],
+   "expected": {
+    "set_temperature": 30
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -3
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "-25"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": -2.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -2.5
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "-25"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": -2.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -2.25
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "-20"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": -2
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -1.5
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "-15"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": -1.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -1.25
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "-10"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": -1
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -0.25
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "0"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 0
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": -0.2
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "0"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 0
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 0
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "0"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 0
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 0.25
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "5"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 0.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 0.3
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "5"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 0.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 1
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "10"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 1
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 1.75
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "20"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 2
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 2.5
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "25"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 2.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {}
+   },
+   "command": {
+    "kind": "thermoOffset",
+    "celsius": 4
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_offset",
+      "thermo_offset": "25"
+     }
+    }
+   ],
+   "expected": {
+    "thermo_offset": 2.5
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {
+     "off": true
+    }
+   },
+   "command": {
+    "kind": "thermoMode",
+    "mode": "off"
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_mode",
+      "thermo_mode": "0"
+     }
+    }
+   ],
+   "expected": {
+    "off": true
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {
+     "off": false
+    }
+   },
+   "command": {
+    "kind": "thermoMode",
+    "mode": "off"
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_mode",
+      "thermo_mode": "0"
+     }
+    }
+   ],
+   "expected": {
+    "off": true
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {
+     "off": true
+    }
+   },
+   "command": {
+    "kind": "thermoMode",
+    "mode": "manual"
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_mode",
+      "thermo_mode": "4"
+     }
+    },
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_schd_setting",
+      "thermo_schd_setting": "0"
+     }
+    }
+   ],
+   "expected": {
+    "off": false,
+    "mode": 0
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {
+     "off": false
+    }
+   },
+   "command": {
+    "kind": "thermoMode",
+    "mode": "manual"
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_schd_setting",
+      "thermo_schd_setting": "0"
+     }
+    }
+   ],
+   "expected": {
+    "off": false,
+    "mode": 0
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {
+     "off": true
+    }
+   },
+   "command": {
+    "kind": "thermoMode",
+    "mode": "auto"
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_mode",
+      "thermo_mode": "4"
+     }
+    },
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_schd_setting",
+      "thermo_schd_setting": "1"
+     }
+    }
+   ],
+   "expected": {
+    "off": false,
+    "mode": 1
+   }
+  },
+  {
+   "device": {
+    "family": "type_thermostat",
+    "values": {
+     "off": false
+    }
+   },
+   "command": {
+    "kind": "thermoMode",
+    "mode": "auto"
+   },
+   "requests": [
+    {
+     "path": "/action/deviceEditThermoPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "act": "t_schd_setting",
+      "thermo_schd_setting": "1"
+     }
+    }
+   ],
+   "expected": {
+    "off": false,
+    "mode": 1
+   }
+  },
+  {
+   "device": {
+    "family": "type_ir_appliance",
+    "values": {
+     "mode_17": "Power",
+     "mode_88": "Mute"
+    }
+   },
+   "command": {
+    "kind": "ir",
+    "mode": 17
+   },
+   "requests": [
+    {
+     "path": "/action/deviceDoUPICPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "mode": "17"
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "device": {
+    "family": "type_ir_appliance",
+    "values": {
+     "mode_17": "Power",
+     "mode_88": "Mute"
+    }
+   },
+   "command": {
+    "kind": "ir",
+    "mode": 88
+   },
+   "requests": [
+    {
+     "path": "/action/deviceDoUPICPost",
+     "form": {
+      "id": "ZS:00aa0004",
+      "mode": "88"
+     }
+    }
+   ],
+   "expected": {}
   }
  ]
 }

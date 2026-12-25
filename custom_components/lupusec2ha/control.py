@@ -10,10 +10,11 @@ from homeassistant.exceptions import HomeAssistantError
 from .api.client import COMMAND_MAX_WAIT
 from .api.commands import (
     Command,
+    TemperatureOffset,
     expected_after,
     hold_time,
     includes,
-    request_for,
+    requests_for,
     supersedes,
 )
 from .api.errors import LupusecAuthError, LupusecCommandError, LupusecError
@@ -50,7 +51,7 @@ class _Job:
 
 @dataclass(slots=True)
 class _Queue:
-    """The commands of one device."""
+    """The commands of one device of the panel."""
 
     running: _Job | None = None
     waiting: list[_Job] = field(default_factory=list)
@@ -102,12 +103,13 @@ class Commander:
         coordinator = self._coordinator
         loop = coordinator.hass.loop
         waiter: asyncio.Future[None] = loop.create_future()
-        queue = self._queues.get(device.id)
+        # The appliances of an IR remote share its panel id: it sends one after another.
+        queue = self._queues.get(device.panel_id)
         if queue is None:
-            queue = self._queues[device.id] = _Queue()
+            queue = self._queues[device.panel_id] = _Queue()
             coordinator.config_entry.async_create_background_task(
                 coordinator.hass,
-                self._run(device.id, queue),
+                self._run(device.panel_id, queue),
                 f"{DOMAIN} commands",
                 eager_start=False,
             )
@@ -125,7 +127,7 @@ class Commander:
         waiting.append(job)
         return waiter
 
-    async def _run(self, device_id: str, queue: _Queue) -> None:
+    async def _run(self, panel_id: str, queue: _Queue) -> None:
         """Work off the commands of a device."""
         last_sent: Command | None = None
         try:
@@ -137,7 +139,7 @@ class Commander:
                     last_sent = await self._carry_out(job)
         finally:
             # Something is left only if the integration is unloaded meanwhile.
-            del self._queues[device_id]
+            del self._queues[panel_id]
             for left in (queue.running, *queue.waiting):
                 if left and not left.finished:
                     self._coordinator.expectations.cancel(left)
@@ -152,18 +154,21 @@ class Commander:
         coordinator = self._coordinator
         loop = coordinator.hass.loop
         started = loop.time()
+        # The offset is part of a form that is otherwise read once a minute.
+        forms = isinstance(job.command, TemperatureOffset)
+        max_wait = job.expires - started
         try:
-            await coordinator.client.async_command(
-                request_for(job.device, job.command), job.expires - started
-            )
+            for request in requests_for(job.device, job.command):
+                await coordinator.client.async_command(request, max_wait)
+                max_wait = COMMAND_MAX_WAIT  # once begun, it is carried through
         except LupusecError as err:
             _LOGGER.debug("%s for %s failed: %s", job.command, job.device.id, err)
             coordinator.expectations.cancel(job)
             coordinator.async_show_expectations()
-            coordinator.async_read_back()
+            coordinator.async_read_back(forms=forms)
             job.finish(err)
             return None
-        coordinator.async_read_back()
+        coordinator.async_read_back(forms=forms)
         _LOGGER.debug(
             "%s for %s took %.1f s", job.command, job.device.id, loop.time() - started
         )
