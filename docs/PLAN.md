@@ -1,6 +1,7 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 und 1 freigegeben, Etappe 2 in Arbeit. Die Integration liest die Zentrale, hat aber noch keine Entitäten.
+Freigegeben am 24.12.2026. Status: Etappen 0 und 1 freigegeben. Etappe 2 programmiert, der Vergleich
+auf der VM fehlt noch. Die Integration zeigt alle Sensoren und kann nichts schalten.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -64,6 +65,9 @@ tests/   docs/   hacs.json
   lehnt nämlich gelegentlich auch gültige Anmeldungen ab.
 - Nach Befehlen wird sofort nachgelesen. `async_request_refresh` bremst auf 10 s,
   `async_refresh` nicht. Es wartet einen laufenden Abruf ab und liest dann neu.
+- Fehlt ein einzelnes Gerät in den Antworten, bleibt sein letzter Stand für zwei Abfragen
+  stehen, danach ist es nicht verfügbar. Gelöscht wird es nie automatisch (das Add-on
+  löscht nach 10 Minuten), der Nutzer kann es in HA selbst löschen.
 - Erwartungswerte verhindern, dass Schalter nach einem Befehl kurz zurückspringen.
   Für Alarmzustände gibt es keine.
 
@@ -71,6 +75,11 @@ tests/   docs/   hacs.json
 
 `binary_sensor`, `sensor`, `switch`, `light`, `cover`, `climate`, `number`, `button`,
 `lock`, `alarm_control_panel`.
+
+Stand Etappe 2: `binary_sensor` und `sensor`. Solange Schalter, Lampen und Schloss noch
+fehlen, zeigen nur lesende Entitäten deren Zustand, wie beim Add-on ohne Steuerung. Jede
+Entität erscheint mit ihrem ersten Wert. `tests/addon_entities.json` stammt aus dem Code
+des Add-ons und ist der Sollwert für Entitäten und Werte.
 
 ## 3. Funktionsumfang
 
@@ -160,7 +169,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 |---|---|---|---|
 | 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | freigegeben |
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
-| 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | offen |
+| 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | programmiert, VM-Test offen |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | offen |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | offen |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |
