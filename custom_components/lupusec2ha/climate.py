@@ -72,13 +72,18 @@ async def async_setup_entry(
 
 
 class LupusecClimate(LupusecEntity, ClimateEntity):
-    """A radiator thermostat."""
+    """A radiator thermostat.
+
+    Home Assistant 2026.12 reads the native_ names and drops the others in 2027.11;
+    2026.10 only knows the others. They can go once 2026.12 is the minimum.
+    """
 
     _attr_name = None
     _attr_hvac_modes = list(_MODES)  # noqa: RUF012
     _attr_min_temp = MIN_SETPOINT
     _attr_max_temp = MAX_SETPOINT
     _attr_target_temperature_step = 0.5
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
@@ -104,14 +109,24 @@ class LupusecClimate(LupusecEntity, ClimateEntity):
         return HVACAction.HEATING if self._number("valve") else HVACAction.IDLE
 
     @property
+    def native_current_temperature(self) -> float | None:
+        """The measured temperature."""
+        return self._number("actual_temperature")
+
+    @property
+    def native_target_temperature(self) -> float | None:
+        """The temperature to reach."""
+        return self._number("set_temperature")
+
+    @property
     @override
     def current_temperature(self) -> float | None:
-        return self._number("actual_temperature")
+        return self.native_current_temperature
 
     @property
     @override
     def target_temperature(self) -> float | None:
-        return self._number("set_temperature")
+        return self.native_target_temperature
 
     @override
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
