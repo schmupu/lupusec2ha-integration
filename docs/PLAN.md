@@ -1,7 +1,6 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappe 0 freigegeben, Etappe 1 umgesetzt und wartet auf
-Freigabe. Die Integration liest die Zentrale, hat aber noch keine Entitäten.
+Freigegeben am 24.12.2026. Status: Etappen 0 und 1 freigegeben, Etappe 2 in Arbeit. Die Integration liest die Zentrale, hat aber noch keine Entitäten.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -160,7 +159,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | Etappe | Inhalt | Fertig, wenn | Status |
 |---|---|---|---|
 | 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | freigegeben |
-| 1 | Client, Parser, Config Flow, Coordinator | Tests grün | umgesetzt, Freigabe offen |
+| 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | offen |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | offen |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | offen |
