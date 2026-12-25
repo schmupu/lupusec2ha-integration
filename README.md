@@ -29,7 +29,7 @@ Native Home Assistant integration (`lupusec2ha`) for Lupusec alarm systems (XT1 
 | Alarm, two areas with four modes | alarm control panel | yes |
 | Nuki lock, with door opener | lock, button | yes, except the link to a door contact |
 
-An HTTPS connection to the panel has not been tested on a real panel yet either. If you own other devices or another panel model, please [open an issue](https://github.com/schmupu/lupusec2ha-integration/issues) and tell us what works and what does not.
+HTTP and HTTPS both work on a real panel. If you own other devices or another panel model, please [open an issue](https://github.com/schmupu/lupusec2ha-integration/issues) and tell us what works and what does not.
 
 ## Installation
 
