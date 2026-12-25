@@ -4,6 +4,7 @@ import asyncio
 import base64
 from collections.abc import Callable
 from http import HTTPStatus
+import logging
 import time
 from typing import Any, Final
 
@@ -29,6 +30,8 @@ COMMAND_MAX_WAIT: Final = 10.0
 COMMAND_CONNECTIONS: Final = 4
 TOKEN_TTL: Final = 60.0
 BRIDGE_TIMEOUT: Final = 2.0
+
+_LOGGER = logging.getLogger(__name__)
 
 _REFUSED: Final = (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN)
 
@@ -153,7 +156,7 @@ class LupusecClient:
         except TimeoutError as err:
             raise LupusecCommandError(f"{path} waited too long") from err
         try:
-            status, _ = await self._send_with_token(
+            status, text = await self._send_with_token(
                 "POST", path, request.form, command=True
             )
         finally:
@@ -162,6 +165,9 @@ class LupusecClient:
             raise LupusecAuthError(f"HTTP {status} for {path}")
         if status >= HTTPStatus.BAD_REQUEST:
             raise LupusecResponseError(f"HTTP {status} for {path}")
+        # What a refusal looks like is not known for every command, so the answer is
+        # only logged.
+        _LOGGER.debug("%s: HTTP %s, %s", path, status, _summary(text))
 
     # ---- requests ---------------------------------------------------------------
 
@@ -292,6 +298,17 @@ def _decode(path: str, status: int, text: str) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise LupusecResponseError(f"{path} returned no usable JSON")
     return data
+
+
+def _summary(text: str) -> str:
+    """Result and message of the answer to a command, for the log."""
+    try:
+        data = parse_json(text)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return f"no JSON object, {len(text)} characters"
+    return f"result={data.get('result')!r}, message={str(data.get('message'))[:100]!r}"
 
 
 def _rows(data: dict[str, Any], key: str) -> list[RawRow] | None:

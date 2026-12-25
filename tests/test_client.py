@@ -378,3 +378,22 @@ async def test_command_refused_and_failed(
     panel.outage = Outage.ERROR
     with pytest.raises(LupusecResponseError):
         await client.async_command(SWITCH_ON, 1)
+
+
+async def test_answer_to_a_command_is_logged(
+    client: LupusecClient, panel: FakePanel, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The panel may refuse a command with HTTP 200; the log has to show it."""
+    caplog.set_level(logging.DEBUG, "custom_components.lupusec2ha")
+    path = "/action/deviceDoUPICPost"
+    await client.async_command(Request(path, {"id": IR_ID, "mode": "17"}), 10)
+    await client.async_command(Request(path, {"id": IR_ID, "mode": "99"}), 10)
+    panel.broken = {path: Broken.HTML}
+    await client.async_command(Request(path, {"id": IR_ID, "mode": "17"}), 10)
+
+    ours = [r.message for r in caplog.records if r.name.startswith("custom_comp")]
+    assert ours == [
+        f"{path}: HTTP 200, result=1, message='None'",
+        f"{path}: HTTP 200, result=0, message='None'",
+        f"{path}: HTTP 200, no JSON object, 39 characters",
+    ]

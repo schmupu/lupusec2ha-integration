@@ -1,8 +1,8 @@
 # Plan: native Integration `lupusec2ha`
 
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 3 freigegeben, Schalter und Licht sind
-an der echten Anlage getestet. Etappe 4 ist umgesetzt und gegen die Fake-Zentrale
-geprüft, der Test auf der VM und die Freigabe sind offen.
+an der echten Anlage getestet. Etappe 4 ist umgesetzt, Thermostat und IR-Tasten
+sind auf der VM getestet. Der Rollladen ist derzeit nicht testbar, die Freigabe ist offen.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -98,6 +98,9 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
 - **Rollladen:** Die Zentrale meldet keinen brauchbaren Zustand. Angezeigt wird der letzte
   erfolgreiche Befehl, nach einem Neustart „unbekannt“. Anders als beim Add-on ersetzt ein
   neuer Befehl einen noch wartenden, damit „Stopp“ nicht hinter alten Fahrten ansteht.
+- **Rechte:** Mit einem Benutzer der Zentrale ging der Thermostat, die IR-Tasten blieben aber
+  ohne Fehlermeldung wirkungslos. Mit einem anderen Benutzer gingen sie. Die Antwort der
+  Zentrale auf einen Befehl steht deshalb im Debug-Protokoll.
 - **IR:** je Gerät der Fernbedienung ein HA-Gerät, je benannter Taste ein Button. Jeder
   Druck wird gesendet, alle Geräte einer Fernbedienung laufen nacheinander.
 
@@ -206,7 +209,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
-| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | umgesetzt, VM-Test offen |
+| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | getestet bis auf den Rollladen, Freigabe offen |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |

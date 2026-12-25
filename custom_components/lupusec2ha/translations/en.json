@@ -64,7 +64,7 @@
         },
         "data_description": {
           "scan_interval": "Pause between two status requests.",
-          "controls": "Controls that are not allowed become read-only sensors, IR remote buttons disappear. Controls need a panel user with write access."
+          "controls": "Controls that are not allowed become read-only sensors, IR remote buttons disappear. Controls need a panel user with write access. If only the IR buttons have no effect, try another user of the panel."
         }
       }
     }

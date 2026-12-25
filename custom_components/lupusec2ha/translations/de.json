@@ -64,7 +64,7 @@
         },
         "data_description": {
           "scan_interval": "Pause zwischen zwei Statusabfragen.",
-          "controls": "Was nicht freigegeben ist, wird nur als Sensor angezeigt, IR-Tasten gar nicht. Zum Steuern braucht der Benutzer der Zentrale Schreibrecht."
+          "controls": "Was nicht freigegeben ist, wird nur als Sensor angezeigt, IR-Tasten gar nicht. Zum Steuern braucht der Benutzer der Zentrale Schreibrecht. Bleiben nur die IR-Tasten ohne Wirkung, versuche es mit einem anderen Benutzer der Zentrale."
         }
       }
     }
