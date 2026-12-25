@@ -1,4 +1,4 @@
-"""Buttons of the appliances an IR remote controls."""
+"""Buttons of the appliances an IR remote controls, and the door opener of a lock."""
 
 from dataclasses import dataclass
 import re
@@ -9,7 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api.commands import PressButton
+from .api.commands import Command, LockAction, MoveLock, PressButton
 from .api.models import Device
 from .const import Control
 from .coordinator import LupusecConfigEntry, LupusecCoordinator
@@ -24,11 +24,22 @@ _BUTTON: Final = re.compile(r"mode_(\d+)")
 class LupusecButtonDescription(LupusecDescription, ButtonEntityDescription):
     """Describes a button."""
 
-    number: int
+    command: Command
+
+
+# Home Assistant hides "open" in the details of a lock.
+_OPEN_DOOR: Final = LupusecButtonDescription(
+    key="door_open",
+    control=Control.LOCK,
+    value_fn=lambda _device: True,
+    command=MoveLock(LockAction.OPEN),
+)
 
 
 def descriptions(device: Device) -> list[LupusecButtonDescription]:
-    """One per button that has a name in the panel."""
+    """One per IR button that has a name in the panel; one per lock."""
+    if device.family == "type_nuki":
+        return [_OPEN_DOOR]
     if device.family != "type_ir_appliance":
         return []
     return [
@@ -37,7 +48,7 @@ def descriptions(device: Device) -> list[LupusecButtonDescription]:
             translation_key="ir",
             control=Control.REMOTE,
             value_fn=value(key),
-            number=int(match[1]),
+            command=PressButton(int(match[1])),
         )
         for key in device.values
         if (match := _BUTTON.fullmatch(key))
@@ -56,7 +67,7 @@ async def async_setup_entry(
 
 
 class LupusecButton(LupusecEntity, ButtonEntity):
-    """A button, named like in the panel."""
+    """A button. Those of an IR remote are named like in the panel."""
 
     entity_description: LupusecButtonDescription
 
@@ -68,7 +79,8 @@ class LupusecButton(LupusecEntity, ButtonEntity):
     ) -> None:
         """Initialize."""
         super().__init__(coordinator, device, description)
-        self._attr_name = str(description.value_fn(device))
+        if isinstance(description.command, PressButton):
+            self._attr_name = str(description.value_fn(device))
 
     @property
     @override
@@ -78,4 +90,4 @@ class LupusecButton(LupusecEntity, ButtonEntity):
 
     @override
     async def async_press(self) -> None:
-        await self.async_send(PressButton(self.entity_description.number))
+        await self.async_send(self.entity_description.command)

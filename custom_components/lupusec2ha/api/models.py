@@ -1,12 +1,25 @@
 """Data read from a Lupusec panel."""
 
 from dataclasses import dataclass, field
+from enum import IntEnum
 from typing import Any, Final
 
 type RawRow = dict[str, Any]
 type Scalar = bool | int | float | str
 
 PANEL_ID: Final = "panel"
+
+
+class NukiState(IntEnum):
+    """State of a lock. The panel itself knows only locked and unlocked."""
+
+    DOOR_OPEN = 0
+    """Unlocked, and the linked door contact is open."""
+    LOCKED = 1
+    UNLOCKED = 3
+    LOCKING = 101
+    """A command is under way."""
+    UNLOCKING = 103
 
 
 @dataclass(slots=True)

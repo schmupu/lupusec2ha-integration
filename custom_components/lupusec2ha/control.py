@@ -3,17 +3,20 @@
 import asyncio
 from dataclasses import dataclass, field
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from homeassistant.exceptions import HomeAssistantError
 
 from .api.client import COMMAND_MAX_WAIT
 from .api.commands import (
     Command,
+    MoveLock,
+    Request,
     TemperatureOffset,
     expected_after,
     hold_time,
     includes,
+    lock_result,
     requests_for,
     supersedes,
 )
@@ -25,6 +28,14 @@ if TYPE_CHECKING:
     from .coordinator import LupusecCoordinator
 
 _LOGGER = logging.getLogger(__name__)
+
+LOCK_TIMEOUT: Final = 30.0
+"""The panel answers only when the lock has finished moving, after 10 to 14 s."""
+LOCK_MAX_WAIT: Final = 20.0
+"""Long enough to wait for the lock command before it."""
+LOCK_TRIES: Final = 10
+LOCK_RETRY_FOR: Final = 30.0
+LOCK_PAUSE: Final = 1.0
 
 
 @dataclass(eq=False, slots=True)
@@ -118,7 +129,8 @@ class Commander:
         if latest and not latest.finished and includes(latest.command, command):
             latest.waiters.append(waiter)
             return waiter
-        job = _Job(device, command, loop.time() + COMMAND_MAX_WAIT, [waiter])
+        wait = LOCK_MAX_WAIT if isinstance(command, MoveLock) else COMMAND_MAX_WAIT
+        job = _Job(device, command, loop.time() + wait, [waiter])
         coordinator.expectations.expect(job, device.id, expected_after(command))
         for old in [old for old in waiting if supersedes(command, old.command)]:
             waiting.remove(old)
@@ -146,7 +158,15 @@ class Commander:
                     left.finish(LupusecCommandError("Interrupted"))
 
     def _complete(self, job: _Job) -> None:
-        self._coordinator.expectations.release(job, hold_time(job.command))
+        expectations = self._coordinator.expectations
+        if isinstance(job.command, MoveLock):
+            if result := lock_result(job.command):
+                expectations.advance(job, (result,))
+            else:
+                expectations.cancel(job)
+        expectations.release(job, hold_time(job.command))
+        if isinstance(job.command, MoveLock):
+            self._coordinator.async_show_expectations()
         job.finish()
 
     async def _carry_out(self, job: _Job) -> Command | None:
@@ -159,6 +179,9 @@ class Commander:
         max_wait = job.expires - started
         try:
             for request in requests_for(job.device, job.command):
+                if isinstance(job.command, MoveLock):
+                    await self._move_lock(request, max_wait)
+                    continue
                 await coordinator.client.async_command(request, max_wait)
                 max_wait = COMMAND_MAX_WAIT  # once begun, it is carried through
         except LupusecError as err:
@@ -174,3 +197,16 @@ class Commander:
         )
         self._complete(job)
         return job.command
+
+    async def _move_lock(self, request: Request, max_wait: float) -> None:
+        """Try again while the bridge does not confirm it, but not for long."""
+        client, loop = self._coordinator.client, self._coordinator.hass.loop
+        until = loop.time() + LOCK_RETRY_FOR
+        for _ in range(LOCK_TRIES):
+            if await client.async_command(request, max_wait, LOCK_TIMEOUT) == 1:
+                return
+            if loop.time() + LOCK_PAUSE > until:
+                break
+            await asyncio.sleep(LOCK_PAUSE)
+            max_wait = COMMAND_MAX_WAIT
+        raise LupusecCommandError("The lock did not confirm it")

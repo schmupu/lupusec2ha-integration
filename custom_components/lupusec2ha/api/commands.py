@@ -1,13 +1,13 @@
 """Control commands: what is sent to the panel and what it should report afterwards."""
 
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 import math
 from typing import Final
 
 from .errors import LupusecCommandError
 from .expectations import Expected
-from .models import Device
+from .models import Device, NukiState
 
 MIN_KELVIN: Final = 2200
 MAX_KELVIN: Final = 6500
@@ -21,6 +21,8 @@ _FULL: Final = 254
 SLOW_HOLD: Final = 15.0
 """The panel shows a new brightness about 5 s after the command, "on" through the
 dimmer after about 7 s."""
+LOCK_HOLD: Final = 45.0
+"""A new lock state shows more than 6 s after the lock has finished moving."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +105,39 @@ class PressButton:
     number: int
 
 
+class AlarmMode(IntEnum):
+    """Arming mode of an area; the values are the panel's."""
+
+    DISARMED = 0
+    ARMED = 1
+    HOME_1 = 2
+    HOME_2 = 3
+    HOME_3 = 4
+
+
+@dataclass(frozen=True, slots=True)
+class SetAlarmMode:
+    """Arm or disarm an area of the panel."""
+
+    area: int
+    mode: AlarmMode
+
+
+class LockAction(IntEnum):
+    """What a lock can do; the values are the panel's."""
+
+    UNLOCK = 1
+    LOCK = 2
+    OPEN = 3
+
+
+@dataclass(frozen=True, slots=True)
+class MoveLock:
+    """Lock, unlock or pull the latch of a Nuki."""
+
+    action: LockAction
+
+
 type _OneRequest = (
     Power
     | Brightness
@@ -112,11 +147,16 @@ type _OneRequest = (
     | Setpoint
     | TemperatureOffset
     | PressButton
+    | SetAlarmMode
+    | MoveLock
 )
 type Command = _OneRequest | SetThermostatMode
 
 
 _LIGHT_VALUES: Final = (Brightness, Color, ColorTemperature)
+_EACH_COUNTS: Final = (PressButton, SetAlarmMode, MoveLock)
+"""Never left out: "louder" twice is louder than once, and in between somebody may
+have used the lock or the panel by hand."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +217,15 @@ def _request_for(device: Device, command: _OneRequest) -> Request:  # noqa: PLR0
                 "/action/deviceDoUPICPost",
                 {"id": device.panel_id, "mode": str(number)},
             )
+        case SetAlarmMode(area, mode):
+            return Request(
+                "/action/panelCondPost", {"area": str(area), "mode": str(int(mode))}
+            )
+        case MoveLock(action):
+            return Request(
+                "/action/nukiCmd",
+                {"id": device.panel_id, "action": str(int(action))},
+            )
 
 
 def expected_after(command: Command) -> tuple[Expected, ...]:  # noqa: PLR0911
@@ -208,18 +257,40 @@ def expected_after(command: Command) -> tuple[Expected, ...]:  # noqa: PLR0911
             return (Expected("off", False), Expected("mode", int(mode == "auto")))
         case TemperatureOffset(celsius):
             return (Expected("thermo_offset", _offset(celsius)),)
+        case MoveLock(action):
+            locking = action is LockAction.LOCK
+            moving = NukiState.LOCKING if locking else NukiState.UNLOCKING
+            return (Expected("nuki_state", moving),)
         case Shutter() | PressButton():
             return ()
+        case SetAlarmMode():  # must never have any, see expectations.py
+            return ()
+
+
+def lock_result(command: MoveLock) -> Expected | None:
+    """What the panel reports some time after a lock has finished moving.
+
+    ``None`` after opening: the state then depends on the lock's settings.
+    """
+    match command.action:
+        case LockAction.LOCK:
+            return Expected("nuki_state", NukiState.LOCKED)
+        case LockAction.UNLOCK:
+            return Expected("nuki_state", NukiState.UNLOCKED, also=NukiState.DOOR_OPEN)
+        case LockAction.OPEN:
+            return None
 
 
 def hold_time(command: Command) -> float | None:
     """How long to show the expected values; ``None`` for the usual time."""
+    if isinstance(command, MoveLock):
+        return LOCK_HOLD
     return SLOW_HOLD if isinstance(command, _LIGHT_VALUES) else None
 
 
 def includes(done: Command, new: Command) -> bool:
     """Whether ``new``, right after ``done``, has nothing left to do."""
-    if isinstance(new, PressButton):  # "louder" twice is louder than once
+    if isinstance(new, _EACH_COUNTS):
         return False
     # Brightness and colour switch a light on by themselves.
     return done == new or (
@@ -236,9 +307,9 @@ def supersedes(new: Command, old: Command) -> bool:
         return True
     if isinstance(new, Color | ColorTemperature):
         return isinstance(old, Color | ColorTemperature)
-    # Each mode of a thermostat builds on the one before it, and every press counts.
+    # Each mode of a thermostat builds on the one before it.
     return type(new) is type(old) and not isinstance(
-        new, SetThermostatMode | PressButton
+        new, (SetThermostatMode, *_EACH_COUNTS)
     )
 
 

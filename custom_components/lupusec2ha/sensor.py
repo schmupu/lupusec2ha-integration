@@ -65,13 +65,17 @@ def _measurement(
 
 
 def _enum(
-    key: str, states: Mapping[int, str], value_fn: ValueFn
+    key: str,
+    states: Mapping[int, str],
+    value_fn: ValueFn,
+    hidden_by: Control | None = None,
 ) -> LupusecSensorDescription:
     return LupusecSensorDescription(
         key=key,
         device_class=SensorDeviceClass.ENUM,
         options=list(states.values()),
         value_fn=value_fn,
+        hidden_by=hidden_by,
     )
 
 
@@ -214,7 +218,9 @@ _FAMILIES: Final[dict[str, tuple[LupusecSensorDescription, ...]]] = {
         _measurement("valve", "valve", None, PERCENTAGE),
         _enum("mode", _THERMOSTAT_MODES, _thermostat_mode),
     ),
-    "type_nuki": (_enum("lock", _LOCK_STATES, _named("nuki_state", _LOCK_STATES)),),
+    "type_nuki": (
+        _enum("lock", _LOCK_STATES, _named("nuki_state", _LOCK_STATES), Control.LOCK),
+    ),
 }
 
 _PANEL: Final = (

@@ -25,9 +25,13 @@ class Expected:
     value: Scalar
     tolerance: float = 0
     """Values this close to the expected one count as confirmed."""
+    also: Scalar | None = None
+    """Another value that confirms this one."""
 
     def is_met_by(self, value: Scalar | None) -> bool:
         """Whether the panel's value confirms this one."""
+        if value is not None and value == self.also:
+            return True
         if isinstance(value, bool | str) or isinstance(self.value, bool | str):
             return value == self.value
         return value is not None and abs(value - self.value) <= self.tolerance
@@ -63,6 +67,13 @@ class Expectations:
                 before.unsure or before.expected.value != item.value
             )
             self._items[device_id, item.key] = _Item(item, owner, unsure=unsure)
+
+    def advance(self, owner: object, expected: Iterable[Expected]) -> None:
+        """Replace values of this owner, unless a newer one has taken them over."""
+        by_key = {item.key: item for item in expected}
+        for (_, key), item in self._items.items():
+            if item.owner is owner and key in by_key:
+                item.expected = by_key[key]
 
     def release(self, owner: object, hold: float | None = None) -> None:
         """The command is done: let the panel decide after the hold time."""
