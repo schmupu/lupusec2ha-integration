@@ -220,7 +220,8 @@ class LupusecConfigFlow(ConfigFlow, domain=DOMAIN):
             await client.async_get_panel()
         except LupusecAuthError:
             return {"base": "invalid_auth"}
-        except LupusecConnectionError:
+        except LupusecConnectionError as err:
+            _LOGGER.warning("Cannot connect to the panel: %s", err)
             return {"base": "cannot_connect"}
         except LupusecError as err:
             _LOGGER.debug("Not a usable panel: %s", err)

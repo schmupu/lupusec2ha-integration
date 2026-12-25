@@ -53,6 +53,7 @@ tests/   docs/   hacs.json
 - Befehle verfallen nach 10 s Wartezeit, bei Nuki nach 20 s.
 - Steuerzeichen in den JSON-Antworten werden vor dem Parsen entfernt.
 - Bei HTTPS wird das selbstsignierte Zertifikat der Zentrale nicht geprüft, wie beim Add-on.
+  Auch ältere Verschlüsselungsverfahren sind erlaubt, die Python sonst ablehnt.
 
 ### Config Flow und Optionen
 

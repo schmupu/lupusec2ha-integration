@@ -1,9 +1,14 @@
 """Tests of the config flow with the fake panel."""
 
+import datetime as dt
 import json
 from pathlib import Path
+import ssl
 from typing import Any
 
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from homeassistant.config_entries import (
     SOURCE_USER,
     ConfigEntryState,
@@ -103,6 +108,81 @@ async def test_user_error_and_second_try(
         setattr(panel, name, value)
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], user_input)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+def _old_tls(directory: Path, ciphers: str) -> ssl.SSLContext:
+    """TLS 1.2 with a self-signed certificate and nothing but the given ciphers."""
+    key = rsa.generate_private_key(65537, 2048)
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "test-panel")])
+    start = dt.datetime(2020, 1, 1, tzinfo=dt.UTC)
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(1)
+        .not_valid_before(start)
+        .not_valid_after(start + dt.timedelta(days=20000))
+        .sign(key, hashes.SHA256())
+    )
+    pem = directory / "panel.pem"
+    pem.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+        + certificate.public_bytes(serialization.Encoding.PEM)
+    )
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.maximum_version = ssl.TLSVersion.TLSv1_2
+    context.set_ciphers(ciphers)
+    context.load_cert_chain(pem)
+    return context
+
+
+@pytest.mark.usefixtures("socket_enabled")
+@pytest.mark.parametrize("ciphers", ["AES256-SHA", "ECDHE-RSA-AES128-SHA", "DEFAULT"])
+async def test_https_with_an_old_panel(
+    hass: HomeAssistant, tmp_path: Path, ciphers: str
+) -> None:
+    async with FakePanel(tls=_old_tls(tmp_path, ciphers)) as panel:
+        panel.nuki_url = f"127.0.0.1:{panel.port}"
+        flow = await _start(hass)
+        result = await hass.config_entries.flow.async_configure(
+            flow["flow_id"],
+            {
+                "host": "127.0.0.1",
+                "port": panel.port,
+                "ssl": True,
+                "username": panel.username,
+                "password": panel.password,
+            },
+        )
+        await hass.async_block_till_done()
+
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        entry = result["result"]
+        assert entry.state is ConfigEntryState.LOADED
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_log_names_the_reason_without_the_address(
+    hass: HomeAssistant, user_input: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    """HTTPS on the port for HTTP."""
+    flow = await _start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], user_input | {"ssl": True}
+    )
+
+    assert result["errors"] == {"base": "cannot_connect"}
+    (line,) = [r.getMessage() for r in caplog.records if "Cannot connect" in r.message]
+    assert "SSL" in line
+    assert "(" in line
+    assert "127.0.0.1" not in line
+    assert user_input["password"] not in line
 
 
 async def test_user_bad_host(
