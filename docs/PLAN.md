@@ -1,8 +1,8 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 bis 3 freigegeben, Schalter und Licht sind
-an der echten Anlage getestet. Etappe 4 ist umgesetzt, Thermostat und IR-Tasten
-sind auf der VM getestet. Der Rollladen ist derzeit nicht testbar, die Freigabe ist offen.
+Freigegeben am 24.12.2026. Status: Etappen 0 bis 4 freigegeben. Schalter, Licht,
+Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
+nicht testbar und bleibt ein offener Punkt. Etappe 5 ist in Arbeit.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -209,7 +209,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
-| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | getestet bis auf den Rollladen, Freigabe offen |
+| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |
