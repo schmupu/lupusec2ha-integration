@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr
 from .api.models import PANEL_ID
 from .const import DOMAIN
 from .coordinator import LupusecConfigEntry, LupusecCoordinator, create_client
-from .entity import device_info, node_id
+from .entity import device_fields, node_id
 
 PLATFORMS: Final = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
@@ -26,7 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> b
     coordinator.panel_device_id = (
         dr.async_get(hass)
         .async_get_or_create(
-            config_entry_id=entry.entry_id, **device_info(coordinator, panel)
+            config_entry_id=entry.entry_id, **device_fields(coordinator, panel)
         )
         .id
     )

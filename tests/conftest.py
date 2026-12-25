@@ -1,6 +1,6 @@
 """Fixtures shared by all tests."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 
 from homeassistant.const import (
     CONF_HOST,
@@ -19,6 +19,23 @@ from custom_components.lupusec2ha.const import (
 )
 
 from .fake_panel import FakePanel
+
+
+@pytest.fixture(autouse=True)
+def no_deprecated_use(caplog: pytest.LogCaptureFixture) -> Iterator[None]:
+    """Fail when Home Assistant reports that we use something deprecated.
+
+    It only logs a warning for custom integrations.
+    """
+    yield
+    reports = [
+        record.getMessage()
+        for phase in ("setup", "call")
+        for record in caplog.get_records(phase)
+        if record.name == "homeassistant.helpers.frame"
+        and f"integration '{DOMAIN}'" in record.getMessage()
+    ]
+    assert not reports
 
 
 @pytest.fixture

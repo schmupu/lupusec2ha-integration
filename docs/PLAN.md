@@ -1,7 +1,7 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 und 1 freigegeben. Etappe 2 programmiert, der Vergleich
-auf der VM fehlt noch. Die Integration zeigt alle Sensoren und kann nichts schalten.
+Freigegeben am 24.12.2026. Status: Etappen 0 und 1 freigegeben. Etappe 2 auf der VM
+an der echten Zentrale geprüft, Freigabe offen. Die Integration zeigt alle Sensoren und kann nichts schalten.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -132,6 +132,11 @@ Erhalten bleiben sollen Entity-IDs, Verlauf, Bereiche, Labels, eigene Namen und 
    Im Test löst eine Schloss-Automation ohne diesen Schritt aus, mit ihm nicht.
 4. Alte Discovery-, Zustands- und Statusnachrichten löschen, Vorher-Nachher-Bericht ausgeben.
 
+### Eigene Einstellungen je Entität
+
+Beim Umzug muss auch eine vom Nutzer geänderte Geräteklasse („Anzeigen als“) erhalten
+bleiben. Der Machbarkeitstest prüft das noch nicht, Etappe 5 holt es nach.
+
 ### Rückweg
 
 Ein Protokoll erlaubt die Rückübertragung an MQTT, danach startet das Add-on wieder.
@@ -169,7 +174,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 |---|---|---|---|
 | 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | freigegeben |
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
-| 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | programmiert, VM-Test offen |
+| 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | VM geprüft, Freigabe offen |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | offen |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | offen |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |

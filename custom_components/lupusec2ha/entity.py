@@ -3,6 +3,7 @@
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 import re
+from typing import Any
 
 from homeassistant.const import Platform
 from homeassistant.core import callback
@@ -40,22 +41,25 @@ def node_id(entry: LupusecConfigEntry, device_id: str) -> str:
     return f"{DOMAIN}_{entry.data[CONF_INSTANCE]}_{safe_id}"
 
 
-def device_info(coordinator: LupusecCoordinator, device: Device) -> DeviceInfo:
-    """Describe a device for the device registry."""
-    info = DeviceInfo(
-        identifiers={(DOMAIN, node_id(coordinator.config_entry, device.id))},
-        name=device.name,
-        manufacturer="Lupus Electronic",
-        model=device.type_name,
-        configuration_url=coordinator.client.url,
-    )
+def device_fields(coordinator: LupusecCoordinator, device: Device) -> dict[str, Any]:
+    """Describe a device for the device registry.
+
+    A plain dict, because ``DeviceInfo`` is one only up to Home Assistant 2026.10.
+    """
+    fields: dict[str, Any] = {
+        "identifiers": {(DOMAIN, node_id(coordinator.config_entry, device.id))},
+        "name": device.name,
+        "manufacturer": "Lupus Electronic",
+        "model": device.type_name,
+        "configuration_url": coordinator.client.url,
+    }
     if device.id != PANEL_ID:
-        info["serial_number"] = device.id
+        fields["serial_number"] = device.id
         if device.panel_id != device.id:
-            info["hw_version"] = device.panel_id
+            fields["hw_version"] = device.panel_id
         if coordinator.panel_device_id:
-            info["via_device_id"] = coordinator.panel_device_id
-    return info
+            fields["via_device_id"] = coordinator.panel_device_id
+    return fields
 
 
 class LupusecEntity(CoordinatorEntity[LupusecCoordinator]):
@@ -76,7 +80,9 @@ class LupusecEntity(CoordinatorEntity[LupusecCoordinator]):
         self._device_id = device.id
         self._attr_translation_key = description.translation_key or description.key
         self._attr_unique_id = _unique_id(coordinator, device, description)
-        self._attr_device_info = device_info(coordinator, device)
+        self._attr_device_info = DeviceInfo(
+            **device_fields(coordinator, device)  # type: ignore[typeddict-item]
+        )
 
     @property
     def available(self) -> bool:
