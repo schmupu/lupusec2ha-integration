@@ -7,7 +7,7 @@ Lupusec alarm systems. It talks to the panel directly, without MQTT.
 sensors, energy meters, the arming mode and the condition of all devices as sensors,
 and controls switches, lights, shutters, radiator thermostats, the buttons of an IR
 remote, the alarm and Nuki locks. Everything has been tested on a real panel except
-dimmers, shutters, the alarm and the locks, which have only been tested with a fake panel.
+dimmers, shutters and the alarm code, which have only been tested with a fake panel.
 
 Controlling needs a panel user with write access. What may be controlled is an option
 of the integration; the rest appears as read-only sensors. On a real panel, one user could

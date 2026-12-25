@@ -3,8 +3,9 @@
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 5 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
 nicht testbar und bleibt ein offener Punkt. Umzug und Rückweg sind auf der VM an der echten
-Anlage gelungen. Etappe 6 (Alarm, dann Nuki) ist programmiert und an der Fake-Zentrale
-getestet. Der Test an der echten Anlage steht aus.
+Anlage gelungen. Alarm (alle Modi, ein Bereich) und Nuki (verriegeln, entriegeln, Tür öffnen)
+sind an der echten Anlage getestet, der Alarm-Code nur an der Fake-Zentrale. Die Freigabe
+von Etappe 6 steht aus.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -115,8 +116,8 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
 - Angezeigt wird nur, was die Zentrale meldet. Erwartungswerte wirken baulich nicht auf die
   Zentrale selbst.
 - **Bestätigung:** Der Dienst endet erst, wenn die Zentrale den Modus meldet. Bleibt das 10 s
-  aus, meldet HA einen Fehler. Ein Skript „unscharf, dann Tür öffnen“ bricht dort also ab. Ob
-  eine Austrittsverzögerung diese Meldung verzögert, ist an der echten Anlage zu prüfen.
+  aus, meldet HA einen Fehler. Ein Skript „unscharf, dann Tür öffnen“ bricht dort also ab.
+  An der echten Anlage kam jede Bestätigung in unter 0,7 s.
 - Alle Befehle werden der Reihe nach gesendet, keiner wird übersprungen.
 - **Code:** freiwillig, gilt dann für jede Änderung. Gespeichert wird nur ein gesalzener
   Hash (scrypt), neben dem Passwort und nicht in den Optionen, die Werkzeuge auslesen können.
