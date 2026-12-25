@@ -10,6 +10,7 @@ from .api.models import PANEL_ID
 from .const import DOMAIN
 from .coordinator import LupusecConfigEntry, LupusecCoordinator, create_client
 from .entity import device_fields, node_id
+from .migration import async_forget
 
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,
@@ -46,6 +47,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> b
 async def async_unload_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> bool:
     """Unload; the coordinator stops with the entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> None:
+    """Forget what was moved here from the add-on."""
+    await async_forget(hass, entry)
 
 
 async def async_remove_config_entry_device(

@@ -58,6 +58,14 @@
   "options": {
     "step": {
       "init": {
+        "title": "lupusec2ha",
+        "menu_options": {
+          "settings": "Settings",
+          "to_integration": "Move from the add-on",
+          "to_mqtt": "Move back to the add-on"
+        }
+      },
+      "settings": {
         "data": {
           "scan_interval": "Poll interval",
           "controls": "Allowed controls"
@@ -66,7 +74,36 @@
           "scan_interval": "Pause between two status requests.",
           "controls": "Controls that are not allowed become read-only sensors, IR remote buttons disappear. Controls need a panel user with write access. If only the IR buttons have no effect, try another user of the panel."
         }
+      },
+      "to_integration": {
+        "title": "Move from the add-on",
+        "description": "Nothing has been changed yet. This would move **{entities} entities** on **{devices} devices** from the add-on (MQTT) to this integration. Entity ids, history, areas, labels and names stay. {duplicates} entities this integration created a second time are removed.\n\n**Before you start**\n1. Make a full backup.\n2. Stop the add-on; switch off its start on boot and its watchdog.\n3. Switch off automations around the alarm and locks, and HomeKit bridges.\n\n**Enabled automations around the alarm and locks**\n{risky}\n\n**Automations and scripts that use device ids** (better change them to entity ids first)\n{by_device_id}\n\n**Entities this integration does not offer yet** (they stay unavailable after the move)\n{without_match}\n\n**Controls that differ from the add-on:** {controls}",
+        "data": {
+          "confirm": "I have a backup, and the add-on is stopped"
+        }
+      },
+      "to_mqtt": {
+        "title": "Move back to the add-on",
+        "description": "Gives the entities back to MQTT and disables this integration. Then start the add-on, which brings the entities back to life. Switch off automations around the alarm and locks first.",
+        "data": {
+          "confirm": "Move back now"
+        }
       }
+    },
+    "error": {
+      "addon_running": "The add-on is still running. Stop it first.",
+      "controls_differ": "The allowed controls differ from the add-on, see below. Change them in the settings of this integration first.",
+      "not_confirmed": "Please confirm."
+    },
+    "abort": {
+      "moved": "Moved {entities} entities on {devices} devices.\n\n**Changed settings**\n{differences}\n\nTo undo this, open the options again.",
+      "moved_back": "Gave back {entities} entities on {devices} devices. This integration is now disabled. Start the add-on.\n\n**Changed settings**\n{differences}",
+      "nothing_to_move": "There is nothing to move.",
+      "mqtt_not_loaded": "The MQTT integration is not running.",
+      "not_loaded": "This integration is not connected to the panel.",
+      "not_released": "Home Assistant did not release the entities. Nothing was moved.",
+      "already_moved": "The entities have already been moved.",
+      "addon_running": "The add-on is running and has created entities again. Stop it first."
     }
   },
   "entity": {

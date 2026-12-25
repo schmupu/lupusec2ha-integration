@@ -18,6 +18,11 @@ Do not install it next to the add-on in your real Home Assistant yet: all entiti
 would exist twice. Until version 1.0, use the add-on:
 <https://github.com/schmupu/lupusec2ha>
 
+The options can move the add-on's entities to the integration, with their ids, history and
+settings, and back again. This has only been tried in a test setup. The alarm and locks
+stay unavailable after the move, because the integration cannot control them yet. Deleting
+the integration after the move deletes the entities as well; move them back first.
+
 ## Development
 
 Python 3.14.2 or newer.

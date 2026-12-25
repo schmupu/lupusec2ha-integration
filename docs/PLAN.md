@@ -2,16 +2,17 @@
 
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 4 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
-nicht testbar und bleibt ein offener Punkt. Etappe 5 ist in Arbeit.
+nicht testbar und bleibt ein offener Punkt. Etappe 5 ist umgesetzt und mit echtem Add-on
+und Broker an der Fake-Zentrale geprobt; die Probe auf der VM steht aus.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
 Bestehende Entitäten sollen dabei erhalten bleiben, damit Automationen weiterlaufen.
 
 Grundlage: Add-on 0.5.3 (Commit `6f126b9`) und der Quellcode von Home Assistant
-2026.12.3. Die Umzugsmechanik ist mit simuliertem MQTT und Test-Entitäten gegen HA
-2026.10.4 und 2026.12.3 geprüft (`tests/feasibility/`), aber noch nicht mit echtem Broker,
-Add-on und Neustart. Das folgt auf der VM in Etappe 5.
+2026.12.3. Die Umzugsmechanik wurde vorab mit simuliertem MQTT und Test-Entitäten gegen HA
+2026.10.4 und 2026.12.3 geprüft (`tests/feasibility/`), der fertige Umzug mit
+`tests/test_migration.py`.
 
 ## 1. Entscheidungen
 
@@ -153,8 +154,23 @@ Erhalten bleiben sollen Entity-IDs, Verlauf, Bereiche, Labels, eigene Namen und 
 3. Schloss-Automationen, Alarm-Benachrichtigungen und HomeKit-Bridges ausschalten.
 4. Add-on stoppen, Autostart und Watchdog aus.
 
+### Bedienung
+
+Im Optionsmenü der Integration. „Umzug vom Add-on“ erscheint, solange MQTT Geräte des
+Add-ons hat, und zeigt zuerst nur den Bericht. „Zurück zum Add-on“ erscheint nach dem Umzug.
+
+Der Umzug wird abgelehnt, wenn
+
+- das Add-on noch läuft,
+- eine Steuerung des Add-ons hier nicht freigegeben ist (beim Laden würde sie gelöscht),
+- die Entitäten schon umgezogen sind. Startet das Add-on danach versehentlich, legt es neue
+  Einträge an. Ein zweiter Umzug würde die alten samt Verlauf durch diese ersetzen.
+
 ### Ablauf in der Integration
 
+0. Protokoll speichern, Integration entladen. Bricht der Umzug vor Schritt 2 ab, ist nichts
+   verloren und er kann neu gestartet werden. Einträge, die die Integration doppelt angelegt
+   hat, werden vor Schritt 2 gelöscht.
 1. `migrate_discovery` **retained** an die Discovery-Themen des Add-ons senden. HA entlädt
    die Entitäten, ohne die Registry-Einträge zu löschen. Ohne `retained` legt MQTT nach
    einem Neustart vor Schritt 4 alle Entitäten doppelt an.
@@ -167,14 +183,18 @@ Erhalten bleiben sollen Entity-IDs, Verlauf, Bereiche, Labels, eigene Namen und 
 
 ### Eigene Einstellungen je Entität
 
-Beim Umzug muss auch eine vom Nutzer geänderte Geräteklasse („Anzeigen als“) erhalten
-bleiben. Der Machbarkeitstest prüft das noch nicht, Etappe 5 holt es nach.
+Auch eine vom Nutzer geänderte Geräteklasse („Anzeigen als“) und Anzeigeoptionen bleiben
+erhalten (getestet).
 
 ### Rückweg
 
 Ein Protokoll erlaubt die Rückübertragung an MQTT, danach startet das Add-on wieder.
-Das Protokoll muss auf der Platte liegen, damit es einen Neustart übersteht. Zweite
-Absicherung ist das Backup.
+Das Protokoll liegt auf der Platte und übersteht einen Neustart. Der Rückweg deaktiviert die
+Integration und entfernt Einträge, die ein versehentlich gestartetes Add-on neu angelegt hat.
+Wer die Integration nach dem Umzug löscht, löscht auch die Entitäten und das Protokoll.
+Zweite Absicherung ist das Backup.
+
+Alarm, Schloss und Tür-Öffner ziehen mit um, sind bis Etappe 6 aber nicht verfügbar.
 
 ### Offene Entscheidung (vor Etappe 7)
 
@@ -210,7 +230,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
-| 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |
+| 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | umgesetzt, VM-Probe offen |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |
 
