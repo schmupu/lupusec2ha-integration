@@ -873,6 +873,92 @@
    ]
   ]
  },
+ "secured": {
+  "type_nuki": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "button",
+    "door_open"
+   ],
+   [
+    "lock",
+    "door_lock"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "panel": [
+   [
+    "alarm_control_panel",
+    "arm1"
+   ],
+   [
+    "alarm_control_panel",
+    "arm2"
+   ],
+   [
+    "binary_sensor",
+    "alarm1"
+   ],
+   [
+    "binary_sensor",
+    "alarm2"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "doors_open"
+   ],
+   [
+    "binary_sensor",
+    "gsm"
+   ],
+   [
+    "binary_sensor",
+    "interference"
+   ],
+   [
+    "binary_sensor",
+    "mains"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "mode1"
+   ],
+   [
+    "sensor",
+    "mode2"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ]
+ },
  "commands": [
   {
    "device": {
@@ -2356,6 +2442,302 @@
     }
    ],
    "expected": {}
+  },
+  {
+   "device": {
+    "family": "type_nuki",
+    "values": {}
+   },
+   "command": {
+    "kind": "lock",
+    "action": "lock"
+   },
+   "requests": [
+    {
+     "path": "/action/nukiCmd",
+     "form": {
+      "id": "ZS:00aa0004",
+      "action": "2"
+     }
+    }
+   ],
+   "expected": {
+    "nuki_state": 101
+   }
+  },
+  {
+   "device": {
+    "family": "type_nuki",
+    "values": {}
+   },
+   "command": {
+    "kind": "lock",
+    "action": "unlock"
+   },
+   "requests": [
+    {
+     "path": "/action/nukiCmd",
+     "form": {
+      "id": "ZS:00aa0004",
+      "action": "1"
+     }
+    }
+   ],
+   "expected": {
+    "nuki_state": 103
+   }
+  },
+  {
+   "device": {
+    "family": "type_nuki",
+    "values": {}
+   },
+   "command": {
+    "kind": "lock",
+    "action": "open"
+   },
+   "requests": [
+    {
+     "path": "/action/nukiCmd",
+     "form": {
+      "id": "ZS:00aa0004",
+      "action": "3"
+     }
+    }
+   ],
+   "expected": {
+    "nuki_state": 103
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 1,
+    "mode": 0
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "1",
+      "mode": "0"
+     }
+    }
+   ],
+   "expected": {
+    "mode1": 0
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 1,
+    "mode": 1
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "1",
+      "mode": "1"
+     }
+    }
+   ],
+   "expected": {
+    "mode1": 1
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 1,
+    "mode": 2
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "1",
+      "mode": "2"
+     }
+    }
+   ],
+   "expected": {
+    "mode1": 2
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 1,
+    "mode": 3
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "1",
+      "mode": "3"
+     }
+    }
+   ],
+   "expected": {
+    "mode1": 3
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 1,
+    "mode": 4
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "1",
+      "mode": "4"
+     }
+    }
+   ],
+   "expected": {
+    "mode1": 4
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 2,
+    "mode": 0
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "2",
+      "mode": "0"
+     }
+    }
+   ],
+   "expected": {
+    "mode2": 0
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 2,
+    "mode": 1
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "2",
+      "mode": "1"
+     }
+    }
+   ],
+   "expected": {
+    "mode2": 1
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 2,
+    "mode": 2
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "2",
+      "mode": "2"
+     }
+    }
+   ],
+   "expected": {
+    "mode2": 2
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 2,
+    "mode": 3
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "2",
+      "mode": "3"
+     }
+    }
+   ],
+   "expected": {
+    "mode2": 3
+   }
+  },
+  {
+   "device": {
+    "family": "panel",
+    "values": {}
+   },
+   "command": {
+    "kind": "arm",
+    "area": 2,
+    "mode": 4
+   },
+   "requests": [
+    {
+     "path": "/action/panelCondPost",
+     "form": {
+      "area": "2",
+      "mode": "4"
+     }
+    }
+   ],
+   "expected": {
+    "mode2": 4
+   }
   }
  ]
 }

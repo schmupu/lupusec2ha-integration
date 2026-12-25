@@ -23,13 +23,17 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .alarm_code import CodeGuard
 from .api.client import LupusecClient
 from .api.errors import LupusecAuthError, LupusecError
 from .api.expectations import Expectations
-from .api.models import RawRow, Snapshot
+from .api.models import RawRow, Scalar, Snapshot
+from .api.parse import apply_nuki_door_links
 from .api.snapshot import TYPE_NUKI, TYPE_THERMOSTAT, build_snapshot, ids_of_type
 from .const import (
+    CONF_ALARM_CODE,
     CONF_CONTROLS,
+    CONF_DOOR_CONTACTS,
     DEFAULT_CONTROLS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -48,6 +52,8 @@ SLOW_INTERVAL: Final = 60.0
 AUTH_RETRY_PAUSE: Final = 1.0
 READ_BACK_AFTER: Final = (1.0, 4.0)
 """The panel needs a moment to apply a command."""
+CONFIRM_WITHIN: Final = 10.0
+CONFIRM_EVERY: Final = 0.5
 
 type LupusecConfigEntry = ConfigEntry[LupusecCoordinator]
 
@@ -96,6 +102,9 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
             for control in entry.options.get(CONF_CONTROLS, DEFAULT_CONTROLS)
         )
         self.commander = Commander(self)
+        self.code_guard = CodeGuard(
+            hass, entry.data.get(CONF_ALARM_CODE), hass.loop.time
+        )
         self._reported: Snapshot | None = None
         """What the panel itself reported last."""
         self._shown_meanwhile = False
@@ -155,6 +164,19 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
             for delay in READ_BACK_AFTER
         ]
 
+    async def async_confirm(self, device_id: str, key: str, value: Scalar) -> bool:
+        """Read until the panel itself reports a value; ``False`` if it does not."""
+        until = self.hass.loop.time() + CONFIRM_WITHIN
+        while True:
+            await self.async_refresh()
+            device = self._reported and self._reported.device(device_id)
+            # After a failed read these are still the values from before.
+            if not self._failures and device and device.values.get(key) == value:
+                return True
+            if self.hass.loop.time() >= until:
+                return False
+            await asyncio.sleep(CONFIRM_EVERY)
+
     @callback
     def _cancel_read_back(self) -> None:
         for cancel in self._read_back:
@@ -178,7 +200,10 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
         panel = await self.client.async_get_panel()
         rows = await self.client.async_get_rows()
         self._start_slow_read(rows)
-        return build_snapshot(panel, rows, self._forms, self._nuki_reachable)
+        snapshot = build_snapshot(panel, rows, self._forms, self._nuki_reachable)
+        links = self.config_entry.options.get(CONF_DOOR_CONTACTS, {})
+        apply_nuki_door_links(snapshot.devices, links)
+        return snapshot
 
     def _bridge_gaps(self, before: Snapshot, snapshot: Snapshot) -> None:
         """Keep a device that is suddenly missing for a moment."""

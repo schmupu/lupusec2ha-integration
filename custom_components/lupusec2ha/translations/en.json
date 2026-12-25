@@ -75,9 +75,23 @@
           "controls": "Controls that are not allowed become read-only sensors, IR remote buttons disappear. Controls need a panel user with write access. If only the IR buttons have no effect, try another user of the panel."
         }
       },
+      "alarm_code": {
+        "title": "Alarm code",
+        "data": {
+          "new_code": "New code",
+          "remove_code": "Remove the code"
+        },
+        "data_description": {
+          "new_code": "Home Assistant asks for it whenever the alarm is armed, disarmed or changed. Only digits gives a number pad. Use at least six characters. Leave empty to change nothing; without a code, everyone who can use Home Assistant can disarm."
+        }
+      },
+      "door_contacts": {
+        "title": "Door contacts of the locks",
+        "description": "With a door contact, an unlocked lock shows as open while the door is open. Not recommended with Apple Home, which does not know this state. Leave empty if there is none."
+      },
       "to_integration": {
         "title": "Move from the add-on",
-        "description": "Nothing has been changed yet. This would move **{entities} entities** on **{devices} devices** from the add-on (MQTT) to this integration. Entity ids, history, areas, labels and names stay. {duplicates} entities this integration created a second time are removed.\n\n**Before you start**\n1. Make a full backup.\n2. Stop the add-on; switch off its start on boot and its watchdog.\n3. Switch off automations around the alarm and locks, and HomeKit bridges.\n\n**Enabled automations around the alarm and locks**\n{risky}\n\n**Automations and scripts that use device ids** (better change them to entity ids first)\n{by_device_id}\n\n**Entities this integration does not offer yet** (they stay unavailable after the move)\n{without_match}\n\n**Controls that differ from the add-on:** {controls}",
+        "description": "Nothing has been changed yet. This would move **{entities} entities** on **{devices} devices** from the add-on (MQTT) to this integration. Entity ids, history, areas, labels and names stay. {duplicates} entities this integration created a second time are removed.\n\n**Before you start**\n1. Make a full backup.\n2. Stop the add-on; switch off its start on boot and its watchdog.\n3. Switch off automations around the alarm and locks, and HomeKit bridges.\n\n**Enabled automations around the alarm and locks**\n{risky}\n\n**Automations and scripts that use device ids** (better change them to entity ids first)\n{by_device_id}\n\n**Entities this integration does not offer** (they stay unavailable after the move)\n{without_match}\n\n**Controls that differ from the add-on:** {controls}",
         "data": {
           "confirm": "I have a backup, and the add-on is stopped"
         }
@@ -93,7 +107,9 @@
     "error": {
       "addon_running": "The add-on is still running. Stop it first.",
       "controls_differ": "The allowed controls differ from the add-on, see below. Change them in the settings of this integration first.",
-      "not_confirmed": "Please confirm."
+      "not_confirmed": "Please confirm.",
+      "code_or_remove": "Enter a new code or remove the old one, not both.",
+      "alarm_code_missing": "The add-on asks for an alarm code, but none is set here. Set one in the settings of this integration first."
     },
     "abort": {
       "moved": "Moved {entities} entities on {devices} devices.\n\n**Changed settings**\n{differences}\n\nTo undo this, open the options again.",
@@ -107,6 +123,14 @@
     }
   },
   "entity": {
+    "alarm_control_panel": {
+      "arm1": {
+        "name": "Area 1"
+      },
+      "arm2": {
+        "name": "Area 2"
+      }
+    },
     "binary_sensor": {
       "alarm": {
         "name": "Alarm"
@@ -170,6 +194,11 @@
       },
       "water": {
         "name": "Water"
+      }
+    },
+    "button": {
+      "door_open": {
+        "name": "Open door"
       }
     },
     "number": {
@@ -282,6 +311,18 @@
     },
     "command_refused": {
       "message": "The panel refuses to control {name}. Its user needs write access."
+    },
+    "alarm_code_needed": {
+      "message": "The alarm code is missing."
+    },
+    "alarm_code_wrong": {
+      "message": "The alarm code is wrong."
+    },
+    "alarm_blocked": {
+      "message": "Too many wrong alarm codes. Try again in {seconds} seconds."
+    },
+    "alarm_not_confirmed": {
+      "message": "The panel did not confirm the new alarm mode. Check its state."
     }
   },
   "selector": {
@@ -291,7 +332,9 @@
         "light": "Lights",
         "cover": "Shutters",
         "climate": "Thermostats",
-        "remote": "IR remote buttons"
+        "remote": "IR remote buttons",
+        "lock": "Nuki locks",
+        "alarm": "Alarm"
       }
     }
   }

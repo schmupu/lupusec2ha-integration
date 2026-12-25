@@ -145,8 +145,13 @@ class LupusecClient:
 
     # ---- commands ---------------------------------------------------------------
 
-    async def async_command(self, request: Request, max_wait: float) -> None:
-        """Carry out a command. It must do no harm when it arrives twice."""
+    async def async_command(
+        self, request: Request, max_wait: float, answer_within: float | None = None
+    ) -> object:
+        """Carry out a command. It must do no harm when it arrives twice.
+
+        Returns the panel's result code, usually 1 if it worked.
+        """
         path = request.path
         if max_wait <= 0:
             raise LupusecCommandError(f"{path} waited too long")
@@ -157,7 +162,12 @@ class LupusecClient:
             raise LupusecCommandError(f"{path} waited too long") from err
         try:
             status, text = await self._send_with_token(
-                "POST", path, request.form, command=True
+                "POST",
+                path,
+                request.form,
+                command=aiohttp.ClientTimeout(total=answer_within)
+                if answer_within
+                else self._command_timeout,
             )
         finally:
             self._command_slots.release()
@@ -165,9 +175,11 @@ class LupusecClient:
             raise LupusecAuthError(f"HTTP {status} for {path}")
         if status >= HTTPStatus.BAD_REQUEST:
             raise LupusecResponseError(f"HTTP {status} for {path}")
-        # What a refusal looks like is not known for every command, so the answer is
-        # only logged.
-        _LOGGER.debug("%s: HTTP %s, %s", path, status, _summary(text))
+        # What a refusal looks like is not known for every command, so it is up to the
+        # caller to judge the answer.
+        result, summary = _summary(text)
+        _LOGGER.debug("%s: HTTP %s, %s", path, status, summary)
+        return result
 
     # ---- requests ---------------------------------------------------------------
 
@@ -199,7 +211,7 @@ class LupusecClient:
         path: str,
         form: dict[str, str] | None,
         *,
-        command: bool = False,
+        command: aiohttp.ClientTimeout | None = None,
     ) -> tuple[int, str]:
         token = await self._get_token()
         answer = await self._send(method, path, token, form, command=command)
@@ -238,7 +250,7 @@ class LupusecClient:
         token: str | None = None,
         form: dict[str, str] | None = None,
         *,
-        command: bool = False,
+        command: aiohttp.ClientTimeout | None = None,
     ) -> tuple[int, str]:
         try:
             return await self._send_once(method, path, token, form, command=command)
@@ -261,7 +273,7 @@ class LupusecClient:
         token: str | None,
         form: dict[str, str] | None,
         *,
-        command: bool,
+        command: aiohttp.ClientTimeout | None,
     ) -> tuple[int, str]:
         headers = {"Authorization": self._auth}
         if token:
@@ -271,7 +283,7 @@ class LupusecClient:
             self._base.with_path(path),
             headers=headers,
             data=form,
-            timeout=self._command_timeout if command else self._timeout,
+            timeout=command or self._timeout,
             # Never hand the login on to another address.
             allow_redirects=False,
         ) as response:
@@ -300,15 +312,16 @@ def _decode(path: str, status: int, text: str) -> dict[str, Any]:
     return data
 
 
-def _summary(text: str) -> str:
-    """Result and message of the answer to a command, for the log."""
+def _summary(text: str) -> tuple[object, str]:
+    """Result code of the answer to a command, and the answer for the log."""
     try:
         data = parse_json(text)
     except ValueError:
         data = None
     if not isinstance(data, dict):
-        return f"no JSON object, {len(text)} characters"
-    return f"result={data.get('result')!r}, message={str(data.get('message'))[:100]!r}"
+        return None, f"no JSON object, {len(text)} characters"
+    result = data.get("result")
+    return result, f"result={result!r}, message={str(data.get('message'))[:100]!r}"
 
 
 def _rows(data: dict[str, Any], key: str) -> list[RawRow] | None:

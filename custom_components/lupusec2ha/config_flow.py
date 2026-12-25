@@ -7,6 +7,7 @@ from typing import Any, Final, override
 
 from homeassistant.config_entries import (
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
@@ -26,6 +27,7 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -35,9 +37,12 @@ from homeassistant.helpers.selector import (
 )
 import probatio
 
+from .alarm_code import hash_code
 from .api.errors import LupusecAuthError, LupusecConnectionError, LupusecError
 from .const import (
+    CONF_ALARM_CODE,
     CONF_CONTROLS,
+    CONF_DOOR_CONTACTS,
     CONF_INSTANCE,
     DEFAULT_CONTROLS,
     DEFAULT_INSTANCE,
@@ -82,6 +87,9 @@ _REAUTH_SCHEMA = probatio.Schema(
         probatio.Required(CONF_USERNAME): cv.string,
         probatio.Required(CONF_PASSWORD): _PASSWORD,
     }
+)
+_CODE: Final = TextSelector(
+    TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="new-password")
 )
 _CONFIRM_SCHEMA = probatio.Schema(
     {probatio.Required("confirm", default=False): cv.boolean}
@@ -235,6 +243,13 @@ class LupusecConfigFlow(ConfigFlow, domain=DOMAIN):
 class LupusecOptionsFlow(OptionsFlowWithReload):
     """Change the options, or move the entities of the add-on."""
 
+    def __init__(self) -> None:
+        """Initialize."""
+        self._new: dict[str, Any] = {}
+        """The new options."""
+        self._data: dict[str, Any] | None = None
+        """The new data of the entry, if the alarm code changes."""
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -311,13 +326,94 @@ class LupusecOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Ask for the poll interval and the controls."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            self._new = {**self.config_entry.options, **user_input}
+            if Control.ALARM in self._new[CONF_CONTROLS]:
+                return await self.async_step_alarm_code()
+            return await self.async_step_door_contacts()
         return self.async_show_form(
             step_id="settings",
             data_schema=self.add_suggested_values_to_schema(
                 _OPTIONS_SCHEMA, self.config_entry.options
             ),
         )
+
+    async def async_step_alarm_code(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the code to arm and disarm; only its hash is kept."""
+        data = self.config_entry.data
+        fields: dict[Any, Any] = {probatio.Optional("new_code"): _CODE}
+        if CONF_ALARM_CODE in data:
+            fields[probatio.Required("remove_code", default=False)] = cv.boolean
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            code = user_input.get("new_code")
+            remove = user_input.get("remove_code", False)
+            if code and remove:
+                errors["base"] = "code_or_remove"
+            else:
+                if code:
+                    hashed = await self.hass.async_add_executor_job(hash_code, code)
+                    self._data = {**data, CONF_ALARM_CODE: hashed}
+                elif remove:
+                    self._data = {k: v for k, v in data.items() if k != CONF_ALARM_CODE}
+                return await self.async_step_door_contacts()
+        return self.async_show_form(
+            step_id="alarm_code", data_schema=probatio.Schema(fields), errors=errors
+        )
+
+    async def async_step_door_contacts(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask which contact is at the door of a lock."""
+        entry = self.config_entry
+        if (
+            Control.LOCK not in self._new[CONF_CONTROLS]
+            or entry.state is not ConfigEntryState.LOADED
+        ):
+            return self._finish()
+        devices = entry.runtime_data.data.devices.values()
+        # A field without a translation is shown with its key.
+        locks = {
+            f"{device.name} ({device.id})": device.id
+            for device in devices
+            if device.family == "type_nuki"
+        }
+        contacts = [
+            SelectOptionDict(value=device.id, label=f"{device.name} ({device.id})")
+            for device in devices
+            if device.family == "type_contact"
+        ]
+        if not locks or not contacts:
+            return self._finish()
+        if user_input is not None:
+            self._new[CONF_DOOR_CONTACTS] = {
+                locks[field]: contact for field, contact in user_input.items()
+            }
+            return self._finish()
+        links = self._new.get(CONF_DOOR_CONTACTS, {})
+        selector = SelectSelector(
+            SelectSelectorConfig(options=contacts, mode=SelectSelectorMode.DROPDOWN)
+        )
+        schema = probatio.Schema(
+            {probatio.Optional(field): selector for field in locks}
+        )
+        return self.async_show_form(
+            step_id="door_contacts",
+            data_schema=self.add_suggested_values_to_schema(
+                schema,
+                {field: links.get(device_id) for field, device_id in locks.items()},
+            ),
+        )
+
+    @callback
+    def _finish(self) -> ConfigFlowResult:
+        entry = self.config_entry
+        if self._data is not None:
+            self.hass.config_entries.async_update_entry(entry, data=self._data)
+            if self._new == entry.options:  # otherwise the flow manager reloads
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return self.async_create_entry(data=self._new)
 
 
 def _listed(items: list[str]) -> str:

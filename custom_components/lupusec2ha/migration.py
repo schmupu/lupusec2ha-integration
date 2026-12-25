@@ -26,16 +26,18 @@ from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.storage import Store
 
 from . import (
+    alarm_control_panel,
     binary_sensor,
     button,
     climate,
     cover,
     light,
+    lock,
     number,
     sensor,
     switch,
 )
-from .const import CONF_INSTANCE, DOMAIN
+from .const import CONF_ALARM_CODE, CONF_INSTANCE, DOMAIN
 from .coordinator import LupusecConfigEntry
 from .entity import node_id
 
@@ -48,11 +50,13 @@ RETAINED_TIMEOUT: Final = 3.0
 RELEASE_TIMEOUT: Final = 30.0
 
 _DESCRIPTIONS: Final = {
+    "alarm_control_panel": alarm_control_panel.descriptions,
     "binary_sensor": binary_sensor.descriptions,
     "button": button.descriptions,
     "climate": climate.descriptions,
     "cover": cover.descriptions,
     "light": light.descriptions,
+    "lock": lock.descriptions,
     "number": number.descriptions,
     "sensor": sensor.descriptions,
     "switch": switch.descriptions,
@@ -99,8 +103,10 @@ class Plan:
     addon_running: bool
     controls: set[str] = field(default_factory=set)
     """Controls that are not enabled here the way they are in the add-on."""
+    code_missing: bool = False
+    """The add-on asks for an alarm code, this integration would not."""
     without_match: list[str] = field(default_factory=list)
-    """Entities this integration does not offer (yet); they stay unavailable."""
+    """Entities this integration does not offer; they stay unavailable."""
     duplicates: int = 0
     """Entities of this integration that make way for those of the add-on."""
     by_device_id: list[str] = field(default_factory=list)
@@ -113,7 +119,9 @@ class Plan:
         """Why the move cannot start, as a translation key."""
         if self.addon_running:
             return "addon_running"
-        return "controls_differ" if self.controls else None
+        if self.controls:
+            return "controls_differ"
+        return "alarm_code_missing" if self.code_missing else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,6 +236,8 @@ async def async_plan(hass: HomeAssistant, entry: LupusecConfigEntry) -> Plan:
         topics={topic: topics.get(topic) for topic in configs},
         clear=clear | status,
         addon_running="online" in online.values(),
+        code_missing=CONF_ALARM_CODE not in entry.data
+        and any(_asks_for_code(payload) for payload in topics.values()),
     )
     _compare(entry, entities, plan)
     own = _nodes(hass, entry, entry.entry_id, DOMAIN)
@@ -307,6 +317,18 @@ def _topics_in(payload: str) -> tuple[set[str], set[str]]:
     except AttributeError, KeyError, TypeError, ValueError:
         return set(), set()
     return status, states
+
+
+def _asks_for_code(payload: str) -> bool:
+    """Whether a discovery message holds an alarm panel with a code."""
+    try:
+        components = json.loads(payload).get("components", {}).values()
+        return any(
+            item.get("platform") == "alarm_control_panel" and "code" in item
+            for item in components
+        )
+    except AttributeError, TypeError, ValueError:
+        return False
 
 
 async def async_read_retained(

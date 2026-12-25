@@ -22,7 +22,8 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.lupusec2ha import migration
-from custom_components.lupusec2ha.const import DOMAIN
+from custom_components.lupusec2ha.alarm_code import hash_code
+from custom_components.lupusec2ha.const import DOMAIN, Control
 from custom_components.lupusec2ha.migration import MigrationError
 
 from .fake_panel import FakePanel
@@ -79,6 +80,9 @@ async def entry(
     """The add-on has published its entities; the integration duplicates them."""
     await broker.publish_addon()
     config_entry.add_to_hass(hass)
+    # The add-on has them all enabled.
+    options = {"controls": [str(control) for control in Control]}
+    hass.config_entries.async_update_entry(config_entry, options=options)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     return config_entry
@@ -182,8 +186,8 @@ async def test_there_and_back(
     form = await _dialog(hass, entry, "to_integration")
     report = form["description_placeholders"]
     assert (report["entities"], report["devices"]) == (str(COUNT), str(DEVICES))
-    assert _entity(hass, ALARM, "mqtt").entity_id in report["without_match"]
-    assert _entity(hass, LOCK, "mqtt").entity_id in report["without_match"]
+    assert _entity(hass, ALARM, "mqtt").entity_id not in report["without_match"]
+    assert _entity(hass, LOCK, "mqtt").entity_id not in report["without_match"]
     assert _registry(hass, "mqtt") == before  # looking changes nothing
 
     done = await _dialog(hass, entry, "to_integration", False, True)
@@ -195,12 +199,13 @@ async def test_there_and_back(
     assert all(owners == {DOMAIN} for owners in _node_owners(hass).values())
     assert not [e for e in moved.values() if e["entity_id"].endswith("_contact_2")]
     assert not [topic for topic in broker.retained if "lupusec" in topic]
-    # Really served by the integration, except for what it cannot do yet.
+    # Really served by the integration.
     state = hass.states.get("binary_sensor.renamed")
     assert state
     assert state.state in ("on", "off")
     assert state.attributes["device_class"] == "window"
-    assert hass.states.is_state(_entity(hass, LOCK, DOMAIN).entity_id, "unavailable")
+    assert hass.states.is_state(_entity(hass, LOCK, DOMAIN).entity_id, "locked")
+    assert hass.states.is_state(_entity(hass, ALARM, DOMAIN).entity_id, "disarmed")
 
     # A restart must not lose anything either.
     assert await hass.config_entries.async_reload(entry.entry_id)
@@ -297,6 +302,32 @@ async def test_refused_if_a_control_would_be_lost(
     assert flow["errors"] == {"base": "controls_differ"}
     assert "switch" in flow["description_placeholders"]["controls"]
     assert _registry(hass, "mqtt") == before
+
+
+async def test_refused_if_the_alarm_code_would_be_lost(
+    hass: HomeAssistant, broker: Broker, entry: MockConfigEntry
+) -> None:
+    """Else everybody could disarm after the move."""
+    topic = f"homeassistant/device/{PREFIX}panel/config"
+    config = json.loads(broker.retained[topic])
+    config["components"]["arm1"]["code"] = "REMOTE_CODE"
+    await broker.publish(topic, json.dumps(config))
+    await _stop_addon(broker)
+
+    flow = await _dialog(hass, entry, "to_integration", True)
+    assert flow["errors"] == {"base": "alarm_code_missing"}
+    assert _registry(hass, "mqtt")
+
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, "alarm_code": await _hashed(hass)}
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (await _dialog(hass, entry, "to_integration", True))["reason"] == "moved"
+
+
+async def _hashed(hass: HomeAssistant) -> dict[str, Any]:
+    return await hass.async_add_executor_job(hash_code, "invented-code")
 
 
 async def test_undone_if_mqtt_keeps_the_entities(

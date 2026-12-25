@@ -1,9 +1,10 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 bis 4 freigegeben. Schalter, Licht,
+Freigegeben am 24.12.2026. Status: Etappen 0 bis 5 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
-nicht testbar und bleibt ein offener Punkt. Etappe 5 ist umgesetzt und mit echtem Add-on
-und Broker an der Fake-Zentrale geprobt; die Probe auf der VM steht aus.
+nicht testbar und bleibt ein offener Punkt. Umzug und Rückweg sind auf der VM an der echten
+Anlage gelungen. Etappe 6 (Alarm, dann Nuki) ist programmiert und an der Fake-Zentrale
+getestet. Der Test an der echten Anlage steht aus.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -33,6 +34,7 @@ custom_components/lupusec2ha/
   api/             Client, Parser, Gerätetypen, Befehle, Erwartungswerte (ohne HA-Importe)
   coordinator.py   Abfrage, Online-Status
   control.py       Reihenfolge und Zusammenfassen der Befehle
+  alarm_code.py    Alarm-Code prüfen und sperren
   migration.py     Umzug vom Add-on
   config_flow.py, entity.py, diagnostics.py, je Plattform eine Datei
   brand/, translations/ (de, en)
@@ -54,7 +56,8 @@ tests/   docs/   hacs.json
 
 - Einrichtung: IP, Port, HTTPS, Benutzer, Passwort. Dazu Neuanmeldung und Ändern der Adresse.
 - Optionen: Abfrageintervall und freigegebene Steuerungen (Schalter, Licht, Rollladen,
-  Thermostat, IR-Tasten; alle wie beim Add-on ab Werk an). Nuki-Türkontakt und Alarm-Code folgen in Etappe 6.
+  Thermostat, IR-Tasten ab Werk an, Nuki-Schloss und Alarm ab Werk aus). Ist der Alarm
+  freigegeben, folgt die Frage nach dem Code, beim Schloss die nach dem Türkontakt.
 - Die erste Zentrale erhält die Instanz `lupusec` wie beim Add-on, weitere `lupusec_2` usw.
   Die Instanz ist Teil der `unique_id`.
 
@@ -105,13 +108,38 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
 - **IR:** je Gerät der Fernbedienung ein HA-Gerät, je benannter Taste ein Button. Jeder
   Druck wird gesendet, alle Geräte einer Fernbedienung laufen nacheinander.
 
+### Alarm (Etappe 6)
+
+- Je Bereich eine Alarmanlage: abwesend, zu Hause (Home 1), Nacht (Home 2) und eigener
+  Modus (Home 3). Meldet die Zentrale Alarm, hat „ausgelöst“ Vorrang.
+- Angezeigt wird nur, was die Zentrale meldet. Erwartungswerte wirken baulich nicht auf die
+  Zentrale selbst.
+- **Bestätigung:** Der Dienst endet erst, wenn die Zentrale den Modus meldet. Bleibt das 10 s
+  aus, meldet HA einen Fehler. Ein Skript „unscharf, dann Tür öffnen“ bricht dort also ab. Ob
+  eine Austrittsverzögerung diese Meldung verzögert, ist an der echten Anlage zu prüfen.
+- Alle Befehle werden der Reihe nach gesendet, keiner wird übersprungen.
+- **Code:** freiwillig, gilt dann für jede Änderung. Gespeichert wird nur ein gesalzener
+  Hash (scrypt), neben dem Passwort und nicht in den Optionen, die Werkzeuge auslesen können.
+  Fünf falsche Codes sperren beide Bereiche für 5 Minuten, auch für den richtigen Code. Ein
+  fehlender Code zählt nicht. Ein Neustart hebt die Sperre auf.
+
+### Nuki-Schloss (Etappe 6)
+
+- Verriegeln, entriegeln und Tür öffnen, Letzteres auch als Taste. Der Sensor
+  „Schlosszustand“ entfällt, solange das Schloss freigegeben ist.
+- Die Zentrale antwortet erst nach der Fahrt (10 bis 14 s). So lange steht das Schloss auf
+  „verriegelt gerade“ bzw. „entriegelt gerade“, danach bis zu 45 s auf dem Ergebnis, bis die
+  Zentrale es meldet. Nach „Tür öffnen“ gilt sofort ihr Wert.
+- Bestätigt die Bridge nicht, wird jede Sekunde wiederholt, höchstens 10 Mal und 30 s lang.
+- **Türkontakt:** freiwillig je Schloss. Entriegelt und Tür offen ergibt „offen“. Mit Apple
+  Home nicht zu empfehlen.
+
 ### Plattformen
 
 `binary_sensor`, `sensor`, `switch`, `light`, `cover`, `climate`, `number`, `button`,
 `lock`, `alarm_control_panel`.
 
-Stand Etappe 4: alle außer `lock` und `alarm_control_panel`. Was nicht freigegeben ist
-oder noch fehlt, zeigen nur lesende Entitäten, wie beim Add-on ohne Steuerung. Jede
+Was nicht freigegeben ist, zeigen nur lesende Entitäten, wie beim Add-on ohne Steuerung. Jede
 Entität erscheint mit ihrem ersten Wert. `tests/addon_entities.json` stammt aus dem Code
 des Add-ons und ist der Sollwert für Entitäten und Werte.
 
@@ -163,6 +191,7 @@ Der Umzug wird abgelehnt, wenn
 
 - das Add-on noch läuft,
 - eine Steuerung des Add-ons hier nicht freigegeben ist (beim Laden würde sie gelöscht),
+- das Add-on einen Alarm-Code verlangt, hier aber keiner gesetzt ist,
 - die Entitäten schon umgezogen sind. Startet das Add-on danach versehentlich, legt es neue
   Einträge an. Ein zweiter Umzug würde die alten samt Verlauf durch diese ersetzen.
 
@@ -194,7 +223,10 @@ Integration und entfernt Einträge, die ein versehentlich gestartetes Add-on neu
 Wer die Integration nach dem Umzug löscht, löscht auch die Entitäten und das Protokoll.
 Zweite Absicherung ist das Backup.
 
-Alarm, Schloss und Tür-Öffner ziehen mit um, sind bis Etappe 6 aber nicht verfügbar.
+Die Anzeigenamen ohne eigenen Namen wechseln beim Umzug in die Sprache von HA (auf Deutsch
+„Kontakt“ statt „Contact“) und beim Rückweg wieder zurück. Entity-IDs bleiben gleich.
+
+Alarm, Schloss und Tür-Öffner ziehen mit um, wenn sie freigegeben sind.
 
 ### Offene Entscheidung (vor Etappe 7)
 
@@ -230,8 +262,8 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
-| 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | umgesetzt, VM-Probe offen |
-| 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |
+| 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | freigegeben |
+| 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | in Arbeit |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |
 
 Bis Etappe 7 bleibt das Add-on produktiv. Ein Teilumzug lohnt nicht, weil etwa Schloss,

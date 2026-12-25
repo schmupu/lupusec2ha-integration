@@ -1,8 +1,16 @@
 {
   "entity": {
     "button": {
+      "door_open": {
+        "default": "mdi:door-open"
+      },
       "ir": {
         "default": "mdi:remote"
+      }
+    },
+    "lock": {
+      "door_lock": {
+        "default": "mdi:door-closed-lock"
       }
     },
     "number": {

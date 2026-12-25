@@ -2,8 +2,8 @@
 
 ``addon_entities.json`` was written by the add-on's own code (0.5.3) without any
 control enabled, from invented devices. ``addon_controls.json`` holds the entities
-with the controls enabled that are on by default, and what the add-on sends and
-expects.
+with the controls enabled that are on by default, those of the panel and a lock with all
+controls enabled, and what the add-on sends and expects.
 """
 
 import json
@@ -14,24 +14,30 @@ from homeassistant.const import Platform
 import pytest
 
 from custom_components.lupusec2ha import (
+    alarm_control_panel,
     binary_sensor,
     button,
     climate,
     cover,
     light,
+    lock,
     number,
     sensor,
     switch,
 )
 from custom_components.lupusec2ha.api.commands import (
+    AlarmMode,
     Brightness,
     Color,
     ColorTemperature,
     Command,
+    LockAction,
+    MoveLock,
     Movement,
     Power,
     PressButton,
     Request,
+    SetAlarmMode,
     Setpoint,
     SetThermostatMode,
     Shutter,
@@ -52,10 +58,12 @@ CONTROLS: dict[str, Any] = json.loads((HERE / "addon_controls.json").read_text()
 ICONS: dict[str, Any] = json.loads((INTEGRATION / "icons.json").read_text())
 PLATFORMS = {Platform.BINARY_SENSOR: binary_sensor, Platform.SENSOR: sensor}
 CONTROL_PLATFORMS = {
+    Platform.ALARM_CONTROL_PANEL: alarm_control_panel,
     Platform.BUTTON: button,
     Platform.CLIMATE: climate,
     Platform.COVER: cover,
     Platform.LIGHT: light,
+    Platform.LOCK: lock,
     Platform.NUMBER: number,
     Platform.SWITCH: switch,
 }
@@ -121,18 +129,23 @@ def test_same_panel_values(sample: dict[str, Any]) -> None:
     assert _state(panel) == sample["state"]
 
 
-@pytest.mark.parametrize("family", CONTROLS["entities"])
-def test_same_entities_with_controls(family: str) -> None:
+@pytest.mark.parametrize("group", ["entities", "secured"])
+def test_same_entities_with_controls(group: str) -> None:
+    controls = set(DEFAULT_CONTROLS) if group == "entities" else set(Control)
+    offered = {f: _offered(f, controls) for f in CONTROLS[group]}
+
+    assert offered == CONTROLS[group]
+
+
+def _offered(family: str, controls: set[Control]) -> list[list[str]]:
     device = Device("x", "x", 0, "x", family, "x", values={"mode_17": "Power"})
     platforms = PLATFORMS | CONTROL_PLATFORMS
-    offered = [
-        [platform, item.key]
+    return sorted(
+        [str(platform), item.key]
         for platform, module in platforms.items()
         for item in module.descriptions(device)
-        if item.offered_with(set(DEFAULT_CONTROLS))
-    ]
-
-    assert sorted(offered) == CONTROLS["entities"][family]
+        if item.offered_with(controls)
+    )
 
 
 @pytest.mark.parametrize(
@@ -163,6 +176,12 @@ def test_same_commands(sample: dict[str, Any]) -> None:
             command = TemperatureOffset(celsius)
         case {"kind": "ir", "mode": number_}:
             command = PressButton(number_)
+        case {"kind": "lock", "action": action}:
+            command = MoveLock(LockAction[action.upper()])
+        case {"kind": "arm", "area": area, "mode": mode}:
+            command = SetAlarmMode(area, AlarmMode(mode))
+            # The one difference on purpose: the add-on shows the mode in advance.
+            sample = sample | {"expected": {}}
         case _:
             pytest.fail("unknown command")
 
@@ -189,6 +208,8 @@ def test_translations_are_complete_and_used() -> None:
                     assert set(text.get("state", {})) == set(states)
 
     used[Platform.NUMBER] = {"offset"}
+    used[Platform.ALARM_CONTROL_PANEL] = {"arm1", "arm2"}
+    used[Platform.BUTTON] = {"door_open"}
 
     for texts in (TEXTS, german):
         assert texts["entity"][Platform.NUMBER]["offset"]["name"]

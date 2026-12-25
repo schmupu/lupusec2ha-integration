@@ -181,6 +181,7 @@ class FakePanel:
         self.ir_devices = default_ir_devices()
         self.thermo_offsets: dict[str, int] = {THERMOSTAT_ID: -10}
         self.modes: dict[int, int] = {1: 0, 2: 0}
+        self.alarm_ex = 0  # area with an alarm
         self.nuki_url = "192.0.2.10:8080"
 
         # Faults
@@ -193,6 +194,7 @@ class FakePanel:
         self.drops: dict[str, int] = {}  # next N requests lose their connection
         self.control_chars = False
         self.nuki_failures = 0  # next N Nuki commands are answered with result 0
+        self.arming_ignored = False  # accepted, but the mode stays
         self.state_delay = 0.0  # seconds until a command changes the state
 
         self.requests: list[LoggedRequest] = []
@@ -370,7 +372,7 @@ class FakePanel:
     def _panel_cond(self) -> Row:
         return {
             "updates": {
-                "alarm_ex": 0,
+                "alarm_ex": self.alarm_ex,
                 "dc_ex": 1,
                 "battery_ok": 1,
                 "tamper_ok": 1,
@@ -408,7 +410,8 @@ class FakePanel:
                 area, mode = int(form.get("area", 0)), int(form.get("mode", -1))
                 if area not in self.modes or mode not in range(5):
                     return False
-                self._later(lambda: self.modes.update({area: mode}))
+                if not self.arming_ignored:
+                    self._later(lambda: self.modes.update({area: mode}))
                 return True
             case "/action/haExecutePost":
                 return self._execute(form.get("exec", ""))
