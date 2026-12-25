@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Mapping
 from datetime import datetime, timedelta
+from functools import partial
 import logging
 from typing import Any, Final, override
 
@@ -105,6 +106,7 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
         self._nuki_reachable: bool | None = None
         self._slow_task: asyncio.Task[None] | None = None
         self._slow_due = 0.0
+        self._reread_forms = False
         self._missing: dict[str, int] = {}
         self.known_entities: set[str] = set()
         """Unique ids of the entities created so far."""
@@ -131,15 +133,26 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
         self.async_update_listeners()
 
     @callback
-    def async_read_back(self) -> None:
-        """Read the result of a command; counted from the last command."""
-        self._cancel_read_back()
+    def async_read_back(self, *, forms: bool = False) -> None:
+        """Read the result of a command; counted from the last command.
 
-        async def refresh(_now: datetime) -> None:
+        ``forms`` also reads what is otherwise read once a minute.
+        """
+        self._cancel_read_back()
+        # Stays set if another command follows and postpones the reading.
+        self._reread_forms |= forms
+
+        async def refresh(_now: datetime, *, last: bool) -> None:
+            if self._reread_forms:
+                self._slow_due = 0.0
+                self._reread_forms = not last
             await self.async_refresh()
 
         self._read_back = [
-            async_call_later(self.hass, delay, refresh) for delay in READ_BACK_AFTER
+            async_call_later(
+                self.hass, delay, partial(refresh, last=delay == READ_BACK_AFTER[-1])
+            )
+            for delay in READ_BACK_AFTER
         ]
 
     @callback

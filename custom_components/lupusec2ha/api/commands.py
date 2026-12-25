@@ -1,6 +1,7 @@
 """Control commands: what is sent to the panel and what it should report afterwards."""
 
 from dataclasses import dataclass
+from enum import StrEnum
 import math
 from typing import Final
 
@@ -10,6 +11,9 @@ from .models import Device
 
 MIN_KELVIN: Final = 2200
 MAX_KELVIN: Final = 6500
+MIN_SETPOINT: Final = 4.5
+MAX_SETPOINT: Final = 30.0
+MAX_OFFSET: Final = 2.5
 _CTEMP_WARM: Final = 500
 _CTEMP_COLD: Final = 169
 _FULL: Final = 254
@@ -48,7 +52,71 @@ class ColorTemperature:
     kelvin: int
 
 
-type Command = Power | Brightness | Color | ColorTemperature
+class Movement(StrEnum):
+    """What a shutter can do; the values are the panel's words."""
+
+    UP = "on"
+    DOWN = "off"
+    STOP = "stop"
+
+
+@dataclass(frozen=True, slots=True)
+class Shutter:
+    """Move or stop a shutter. The panel does not report where it is."""
+
+    movement: Movement
+
+
+@dataclass(frozen=True, slots=True)
+class Setpoint:
+    """Set the target temperature of a thermostat, in half degrees."""
+
+    celsius: float
+
+
+class ThermostatMode(StrEnum):
+    """Operating mode of a thermostat."""
+
+    OFF = "off"
+    MANUAL = "manual"
+    AUTO = "auto"
+
+
+@dataclass(frozen=True, slots=True)
+class SetThermostatMode:
+    """Change the operating mode of a thermostat."""
+
+    mode: ThermostatMode
+
+
+@dataclass(frozen=True, slots=True)
+class TemperatureOffset:
+    """Correct what a thermostat measures, in half degrees."""
+
+    celsius: float
+
+
+@dataclass(frozen=True, slots=True)
+class PressButton:
+    """Press a button of an IR appliance."""
+
+    number: int
+
+
+type _OneRequest = (
+    Power
+    | Brightness
+    | Color
+    | ColorTemperature
+    | Shutter
+    | Setpoint
+    | TemperatureOffset
+    | PressButton
+)
+type Command = _OneRequest | SetThermostatMode
+
+
+_LIGHT_VALUES: Final = (Brightness, Color, ColorTemperature)
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,8 +127,23 @@ class Request:
     form: dict[str, str]
 
 
-def request_for(device: Device, command: Command) -> Request:
-    """Translate a command for a device."""
+def requests_for(device: Device, command: Command) -> tuple[Request, ...]:
+    """Translate a command for a device. The requests belong in this order."""
+    match command:
+        case SetThermostatMode(ThermostatMode.OFF):
+            return (_thermostat(device, "t_mode", thermo_mode=0),)
+        case SetThermostatMode(mode):
+            schedule = _thermostat(
+                device, "t_schd_setting", thermo_schd_setting=int(mode == "auto")
+            )
+            if device.values.get("off") is not True:
+                return (schedule,)
+            return (_thermostat(device, "t_mode", thermo_mode=4), schedule)
+        case _:
+            return (_request_for(device, command),)
+
+
+def _request_for(device: Device, command: _OneRequest) -> Request:  # noqa: PLR0911
     match command:
         case Power(on):
             return _execute(device, f"sw={'on' if on else 'off'}&pd=")
@@ -79,9 +162,24 @@ def request_for(device: Device, command: Command) -> Request:
             return _execute(
                 device, f"dimmer=on&hue=-1,-1,{_kelvin_to_ctemp(kelvin)},-1,-1&pd="
             )
+        case Shutter(movement):
+            return _execute(device, f"shutter={movement}")
+        case Setpoint(celsius):
+            hundredths = int(100 * _setpoint(celsius))
+            return _thermostat(device, "t_setpoint", thermo_setpoint=hundredths)
+        case TemperatureOffset(celsius):
+            tenths = int(10 * _offset(celsius))
+            return _thermostat(device, "t_offset", thermo_offset=tenths)
+        case PressButton(number):
+            if f"mode_{number}" not in device.values:
+                raise LupusecCommandError(f"Device {device.id} has no button {number}")
+            return Request(
+                "/action/deviceDoUPICPost",
+                {"id": device.panel_id, "mode": str(number)},
+            )
 
 
-def expected_after(command: Command) -> tuple[Expected, ...]:
+def expected_after(command: Command) -> tuple[Expected, ...]:  # noqa: PLR0911
     """Values the panel reports once the command has taken effect."""
     match command:
         case Power(on):
@@ -102,15 +200,27 @@ def expected_after(command: Command) -> tuple[Expected, ...]:
                 Expected("ctempk", kelvin, tolerance=60),
                 Expected("hue_cmode", 2),
             )
+        case Setpoint(celsius):
+            return (Expected("set_temperature", _setpoint(celsius)),)
+        case SetThermostatMode(ThermostatMode.OFF):
+            return (Expected("off", True),)
+        case SetThermostatMode(mode):
+            return (Expected("off", False), Expected("mode", int(mode == "auto")))
+        case TemperatureOffset(celsius):
+            return (Expected("thermo_offset", _offset(celsius)),)
+        case Shutter() | PressButton():
+            return ()
 
 
 def hold_time(command: Command) -> float | None:
     """How long to show the expected values; ``None`` for the usual time."""
-    return None if isinstance(command, Power) else SLOW_HOLD
+    return SLOW_HOLD if isinstance(command, _LIGHT_VALUES) else None
 
 
 def includes(done: Command, new: Command) -> bool:
     """Whether ``new``, right after ``done``, has nothing left to do."""
+    if isinstance(new, PressButton):  # "louder" twice is louder than once
+        return False
     # Brightness and colour switch a light on by themselves.
     return done == new or (
         new == Power(True) and Expected("status_ex", True) in expected_after(done)
@@ -124,7 +234,31 @@ def supersedes(new: Command, old: Command) -> bool:
         return isinstance(old, Power) or not new.on
     if isinstance(old, Power):
         return True
-    return isinstance(new, Brightness) == isinstance(old, Brightness)
+    if isinstance(new, Color | ColorTemperature):
+        return isinstance(old, Color | ColorTemperature)
+    # Each mode of a thermostat builds on the one before it, and every press counts.
+    return type(new) is type(old) and not isinstance(
+        new, SetThermostatMode | PressButton
+    )
+
+
+def _setpoint(celsius: float) -> float:
+    return _half_degrees(min(MAX_SETPOINT, max(MIN_SETPOINT, celsius)))
+
+
+def _offset(celsius: float) -> float:
+    return min(MAX_OFFSET, max(-MAX_OFFSET, _half_degrees(celsius)))
+
+
+def _half_degrees(celsius: float) -> float:
+    return math.floor(2 * celsius + 0.5) / 2
+
+
+def _thermostat(device: Device, act: str, **value: int) -> Request:
+    return Request(
+        "/action/deviceEditThermoPost",
+        {"id": device.panel_id, "act": act, **{k: str(v) for k, v in value.items()}},
+    )
 
 
 def _execute(device: Device, arguments: str) -> Request:

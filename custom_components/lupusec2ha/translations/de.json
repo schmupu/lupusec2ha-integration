@@ -64,7 +64,7 @@
         },
         "data_description": {
           "scan_interval": "Pause zwischen zwei Statusabfragen.",
-          "controls": "Was nicht freigegeben ist, wird nur als Sensor angezeigt. Zum Steuern braucht der Benutzer der Zentrale Schreibrecht."
+          "controls": "Was nicht freigegeben ist, wird nur als Sensor angezeigt, IR-Tasten gar nicht. Zum Steuern braucht der Benutzer der Zentrale Schreibrecht."
         }
       }
     }
@@ -133,6 +133,11 @@
       },
       "water": {
         "name": "Wasser"
+      }
+    },
+    "number": {
+      "offset": {
+        "name": "Temperatur-Offset"
       }
     },
     "sensor": {
@@ -246,7 +251,10 @@
     "controls": {
       "options": {
         "switch": "Schalter",
-        "light": "Licht"
+        "light": "Licht",
+        "cover": "Rollladen",
+        "climate": "Thermostate",
+        "remote": "Tasten der IR-Fernbedienung"
       }
     }
   }

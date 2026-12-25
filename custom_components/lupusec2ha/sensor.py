@@ -252,4 +252,4 @@ class LupusecSensor(LupusecEntity, SensorEntity):
     @property
     @override
     def native_value(self) -> int | float | str | None:
-        return self.value
+        return self.panel_value

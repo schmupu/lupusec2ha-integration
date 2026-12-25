@@ -21,6 +21,15 @@ class Control(StrEnum):
 
     SWITCH = "switch"
     LIGHT = "light"
+    COVER = "cover"
+    CLIMATE = "climate"
+    REMOTE = "remote"
 
 
-DEFAULT_CONTROLS: Final = (Control.SWITCH, Control.LIGHT)
+DEFAULT_CONTROLS: Final = (
+    Control.SWITCH,
+    Control.LIGHT,
+    Control.COVER,
+    Control.CLIMATE,
+    Control.REMOTE,
+)

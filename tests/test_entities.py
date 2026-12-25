@@ -103,8 +103,12 @@ async def test_devices(
         for _, name in device.identifiers
     }
 
-    # Appliances of an IR remote have buttons only, which do not exist yet.
-    assert len(devices) == 9
+    assert len(devices) == 10
+    appliance = devices["lupusec2ha_lupusec_1-008-52-a1"]
+    assert appliance.name == "Test Remote Test Appliance"
+    remote = devices["lupusec2ha_lupusec_1-008-52"]
+    assert appliance.via_device_id == remote.id
+    assert remote.via_device_id == devices[PANEL].id
     contact = devices[CONTACT]
     assert contact.name == "Test Contact"
     assert contact.model == "Door/window contact"
