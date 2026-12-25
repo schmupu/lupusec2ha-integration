@@ -322,7 +322,7 @@
       "message": "Too many wrong alarm codes. Try again in {seconds} seconds."
     },
     "alarm_not_confirmed": {
-      "message": "The panel did not confirm the new alarm mode. Check its state."
+      "message": "The panel did not take on the new alarm mode. Is a window or door still open?"
     }
   },
   "selector": {

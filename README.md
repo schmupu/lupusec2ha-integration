@@ -7,7 +7,7 @@ Lupusec alarm systems. It talks to the panel directly, without MQTT.
 sensors, energy meters, the arming mode and the condition of all devices as sensors,
 and controls switches, lights, shutters, radiator thermostats, the buttons of an IR
 remote, the alarm and Nuki locks. Everything has been tested on a real panel except
-dimmers, shutters and the alarm code, which have only been tested with a fake panel.
+dimmers and shutters, which have only been tested with a fake panel.
 
 Controlling needs a panel user with write access. What may be controlled is an option
 of the integration; the rest appears as read-only sensors. On a real panel, one user could
@@ -17,10 +17,12 @@ solved it. With debug logging on, the log shows what the panel answers to a comm
 The alarm and the locks are off until you enable them in the options:
 
 - The alarm shows only what the panel reports. Arming or disarming ends with an error if
-  the panel does not report the new mode within ten seconds.
+  the panel does not report the new mode within ten seconds, for example because a
+  window is open.
 - You can set an alarm code. It is then needed for every change; five wrong ones block the
-  alarm for five minutes. Only a salted hash is stored. It is a code of Home Assistant,
-  the panel does not know it.
+  alarm for five minutes. The integration stores only a salted hash. Home Assistant itself,
+  however, records the data of every action call, including the code, for administrators
+  to see. It is a code of Home Assistant, the panel does not know it.
 - A lock can be linked to the contact of its door, and then shows as open while it is.
 
 Do not install it next to the add-on in your real Home Assistant yet: all entities

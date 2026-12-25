@@ -3,9 +3,8 @@
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 5 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
 nicht testbar und bleibt ein offener Punkt. Umzug und Rückweg sind auf der VM an der echten
-Anlage gelungen. Alarm (alle Modi, ein Bereich) und Nuki (verriegeln, entriegeln, Tür öffnen)
-sind an der echten Anlage getestet, der Alarm-Code nur an der Fake-Zentrale. Die Freigabe
-von Etappe 6 steht aus.
+Anlage gelungen. Alarm mit Code und Nuki (verriegeln, entriegeln, Tür öffnen) sind an der
+echten Anlage getestet. Die Freigabe von Etappe 6 steht aus.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -117,12 +116,15 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
   Zentrale selbst.
 - **Bestätigung:** Der Dienst endet erst, wenn die Zentrale den Modus meldet. Bleibt das 10 s
   aus, meldet HA einen Fehler. Ein Skript „unscharf, dann Tür öffnen“ bricht dort also ab.
-  An der echten Anlage kam jede Bestätigung in unter 0,7 s.
+  An der echten Anlage kam jede Bestätigung in unter 0,7 s. Bei offenem
+  Fenster lehnte die Zentrale „abwesend“ und den eigenen Modus ab, HA meldete den Fehler.
 - Alle Befehle werden der Reihe nach gesendet, keiner wird übersprungen.
 - **Code:** freiwillig, gilt dann für jede Änderung. Gespeichert wird nur ein gesalzener
   Hash (scrypt), neben dem Passwort und nicht in den Optionen, die Werkzeuge auslesen können.
   Fünf falsche Codes sperren beide Bereiche für 5 Minuten, auch für den richtigen Code. Ein
   fehlender Code zählt nicht. Ein Neustart hebt die Sperre auf.
+- HA selbst zeichnet Aktionsaufrufe samt Code auf, sichtbar für Administratoren. Das gilt für
+  jede Alarmanlage in HA und lässt sich von der Integration nicht verhindern.
 
 ### Nuki-Schloss (Etappe 6)
 

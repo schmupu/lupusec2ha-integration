@@ -322,7 +322,7 @@
       "message": "Zu viele falsche Alarm-Codes. Neuer Versuch in {seconds} Sekunden möglich."
     },
     "alarm_not_confirmed": {
-      "message": "Die Zentrale hat den neuen Alarmmodus nicht bestätigt. Bitte ihren Zustand prüfen."
+      "message": "Die Zentrale hat den neuen Alarmmodus nicht übernommen. Ist noch ein Fenster oder eine Tür offen?"
     }
   },
   "selector": {
