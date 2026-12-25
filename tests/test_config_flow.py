@@ -146,8 +146,13 @@ def _old_tls(directory: Path, ciphers: str) -> ssl.SSLContext:
 async def test_https_with_an_old_panel(
     hass: HomeAssistant, tmp_path: Path, ciphers: str
 ) -> None:
-    async with FakePanel(tls=_old_tls(tmp_path, ciphers)) as panel:
-        panel.nuki_url = f"127.0.0.1:{panel.port}"
+    # The probe of the Nuki bridge connects and hangs up at once. On the HTTPS port
+    # that is an aborted handshake, so the bridge gets a server of its own.
+    async with (
+        FakePanel() as bridge,
+        FakePanel(tls=_old_tls(tmp_path, ciphers)) as panel,
+    ):
+        panel.nuki_url = f"127.0.0.1:{bridge.port}"
         flow = await _start(hass)
         result = await hass.config_entries.flow.async_configure(
             flow["flow_id"],

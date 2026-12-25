@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.9.0
+
+First version with a number, meant for the move from the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha). Version 1.0 follows once it has proven itself in everyday use.
+
+- Talks to the panel directly, over HTTP or HTTPS: no MQTT broker, no add-on.
+- Sensors for all device types the add-on knows.
+- Controls switches, lights, shutters, thermostats with their temperature offset, IR remote buttons, Nuki locks and the alarm. Locks and alarm are off until you allow them in the options.
+- Optional alarm code, checked by Home Assistant and stored as a salted hash.
+- Moves the add-on's entities to the integration and back. Entity ids, history, areas, labels and names stay, and so do rooms and scenes in Apple Home.
+- User interface in English and German.
+
+**Not tested on a real panel yet:** shutters, and dimmers other than Philips Hue.
+
+**Good to know:** names that you did not set yourself come from the integration's translation after the move, in German for example "Kontakt" instead of "Contact". Check voice assistants and dashboards that use names.

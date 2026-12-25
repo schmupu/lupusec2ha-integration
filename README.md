@@ -2,7 +2,7 @@
 
 Native Home Assistant integration (`lupusec2ha`) for Lupusec alarm systems (XT1 Plus, XT2, XT2 Plus, XT3). It talks to the panel directly: no MQTT broker, no add-on. Installable via HACS.
 
-**Status:** pre-release, not ready for everyday use yet. Reading and controlling work on a real panel; what has not been tested there is listed under [Supported devices](#supported-devices). Until version 1.0, use the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha).
+**Status:** version 0.9 is the last step before 1.0. Reading and controlling work on a real panel; what has not been tested there is listed under [Supported devices](#supported-devices). It still has to prove itself in everyday use; until version 1.0 the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha) is the safer choice. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Features
 
@@ -27,9 +27,9 @@ Native Home Assistant integration (`lupusec2ha`) for Lupusec alarm systems (XT1 
 | Radiator thermostats, with temperature offset | climate, number | yes |
 | Buttons of an IR remote | button | yes |
 | Alarm, two areas with four modes | alarm control panel | yes |
-| Nuki lock, with door opener | lock, button | yes, except the link to a door contact |
+| Nuki lock, with door opener | lock, button | yes; turning the lock by hand shows with a delay, as the panel reports it late |
 
-An HTTPS connection to the panel has not been tested on a real panel yet either. If you own other devices or another panel model, please [open an issue](https://github.com/schmupu/lupusec2ha-integration/issues) and tell us what works and what does not.
+HTTP and HTTPS both work on a real panel. If you own other devices or another panel model, please [open an issue](https://github.com/schmupu/lupusec2ha-integration/issues) and tell us what works and what does not.
 
 ## Installation
 
