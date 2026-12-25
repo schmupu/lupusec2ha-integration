@@ -1,0 +1,236 @@
+"""Read access to the web interface of a Lupusec panel."""
+
+import asyncio
+import base64
+from collections.abc import Callable
+from http import HTTPStatus
+import time
+from typing import Any, Final
+
+import aiohttp
+from yarl import URL
+
+from .errors import LupusecAuthError, LupusecConnectionError, LupusecResponseError
+from .models import RawRow
+from .parse import parse_json
+
+TIMEOUT: Final = 5.0
+"""The panel answers within a fraction of a second; this finds a dead one soon."""
+TOKEN_TTL: Final = 60.0
+BRIDGE_TIMEOUT: Final = 2.0
+
+_REFUSED: Final = (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN)
+
+
+class LupusecClient:
+    """Reads from the panel, strictly one request at a time.
+
+    The session must accept the panel's self-signed certificate and should not keep
+    cookies. The caller owns and closes it.
+    """
+
+    def __init__(  # noqa: PLR0913
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        port: int,
+        username: str,
+        password: str,
+        *,
+        https: bool = False,
+        timeout: float = TIMEOUT,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        """Initialize without any request. Raises ``ValueError`` for a bad host."""
+        self._session = session
+        self._base = URL.build(
+            scheme="https" if https else "http", host=host, port=port
+        )
+        login = base64.b64encode(f"{username}:{password}".encode()).decode()
+        self._auth = f"Basic {login}"
+        self._timeout = aiohttp.ClientTimeout(total=timeout)
+        self._clock = clock
+        self._lock = asyncio.Lock()
+        self._token: str | None = None
+        self._token_time = 0.0
+        self._last_rows: dict[str, list[RawRow]] = {}
+
+    @property
+    def url(self) -> str:
+        """Address of the web interface, without a standard port."""
+        return str(self._base.origin())
+
+    # ---- read endpoints ---------------------------------------------------------
+
+    async def async_get_panel(self) -> dict[str, Any]:
+        """State of the panel."""
+        path = "/action/panelCondGet"
+        data = await self._get(path)
+        if not isinstance(data.get("updates"), dict) and not isinstance(
+            data.get("forms"), dict
+        ):
+            raise LupusecResponseError(f"{path} returned no panel state")
+        return data
+
+    async def async_get_rows(self) -> dict[str, RawRow]:
+        """Sensors, power switches and IR remotes by panel id.
+
+        An answer without the sensor list is an error, not an empty system: otherwise
+        all devices would look removed. A device in several lists is merged.
+        """
+        path = "/action/deviceListGet"
+        sensors = _rows(await self._get(path), "senrows")
+        if sensors is None:
+            raise LupusecResponseError(f"{path} returned no device list")
+        rows: dict[str, RawRow] = {}
+        for row in (
+            *sensors,
+            *await self._get_optional_rows("/action/deviceListPSSGet", "pssrows"),
+            *await self._get_optional_rows("/action/deviceListUPICGet", "upicrows"),
+        ):
+            if panel_id := _panel_id(row):
+                rows[panel_id] = rows.get(panel_id, {}) | row
+        return rows
+
+    async def async_get_thermostat_form(self, panel_id: str) -> RawRow | None:
+        """Edit form of a thermostat; it holds the temperature offset."""
+        data = await self._post("/action/deviceEditThermoGet", {"id": panel_id})
+        forms = data.get("forms")
+        form = forms.get("thermoform") if isinstance(forms, dict) else None
+        return form if isinstance(form, dict) else None
+
+    async def async_nuki_bridge_reachable(self) -> bool | None:
+        """Whether the Nuki bridge of the panel answers; ``None`` if there is none.
+
+        The panel reports no signal for a Nuki, so the bridge address is read from
+        the panel and tried with a TCP connect.
+        """
+        data = await self._get("/action/nukiGet")
+        forms = data.get("forms")
+        form = forms.get("nukiform") if isinstance(forms, dict) else None
+        address = form.get("url1") if isinstance(form, dict) else None
+        if not isinstance(address, str) or not (address := address.strip()):
+            return None
+        if not address.startswith(("http://", "https://")):
+            address = f"http://{address}"
+        try:
+            url = URL(address)
+            host, port = url.host, url.port
+        except ValueError:
+            return None
+        if not host or not port:
+            return None
+        return await _probe(host, port)
+
+    # ---- requests ---------------------------------------------------------------
+
+    async def _get_optional_rows(self, path: str, key: str) -> list[RawRow]:
+        """A list some panels may not have. A garbled answer repeats the last one."""
+        try:
+            rows = _rows(await self._get(path), key) or []
+        except LupusecResponseError:
+            return self._last_rows.get(path, [])
+        self._last_rows[path] = rows
+        return rows
+
+    async def _get(self, path: str) -> dict[str, Any]:
+        return await self._request("GET", path)
+
+    async def _post(self, path: str, form: dict[str, str]) -> dict[str, Any]:
+        return await self._request("POST", path, form)
+
+    async def _request(
+        self, method: str, path: str, form: dict[str, str] | None = None
+    ) -> dict[str, Any]:
+        async with self._lock:
+            status, text = await self._send(method, path, await self._get_token(), form)
+            if status in _REFUSED:
+                # A token can become invalid early, e.g. by another login.
+                self._token = None
+                status, text = await self._send(
+                    method, path, await self._get_token(), form
+                )
+        return _decode(path, status, text)
+
+    async def _get_token(self) -> str:
+        if self._token and self._clock() - self._token_time < TOKEN_TTL:
+            return self._token
+        path = "/action/tokenGet"
+        status, text = await self._send("GET", path)
+        if status in _REFUSED:
+            # The panel now and then refuses this by mistake; the next try works.
+            status, text = await self._send("GET", path)
+        token = _decode(path, status, text).get("message")
+        if not isinstance(token, str) or not token:
+            raise LupusecResponseError(f"{path} returned no token")
+        self._token = token
+        self._token_time = self._clock()
+        return token
+
+    async def _send(
+        self,
+        method: str,
+        path: str,
+        token: str | None = None,
+        form: dict[str, str] | None = None,
+    ) -> tuple[int, str]:
+        headers = {"Authorization": self._auth}
+        if token:
+            headers["X-Token"] = token
+        try:
+            async with self._session.request(
+                method,
+                self._base.with_path(path),
+                headers=headers,
+                data=form,
+                timeout=self._timeout,
+                # Never hand the login on to another address.
+                allow_redirects=False,
+            ) as response:
+                body = await response.read()
+        except TimeoutError as err:
+            raise LupusecConnectionError(f"Timeout for {path}") from err
+        except (aiohttp.ClientError, OSError) as err:
+            raise LupusecConnectionError(
+                f"{path} failed: {type(err).__name__}"
+            ) from err
+        return response.status, body.decode(errors="replace")
+
+
+def _decode(path: str, status: int, text: str) -> dict[str, Any]:
+    if status in _REFUSED:
+        raise LupusecAuthError(f"HTTP {status} for {path}")
+    if status != HTTPStatus.OK:
+        raise LupusecResponseError(f"HTTP {status} for {path}")
+    try:
+        data = parse_json(text)
+    except ValueError:
+        # Not chained: the parser's error holds the whole answer.
+        data = None
+    if not isinstance(data, dict):
+        raise LupusecResponseError(f"{path} returned no usable JSON")
+    return data
+
+
+def _rows(data: dict[str, Any], key: str) -> list[RawRow] | None:
+    rows = data.get(key)
+    if not isinstance(rows, list):
+        return None
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _panel_id(row: RawRow) -> str:
+    panel_id = row.get("id")
+    if panel_id is None:
+        panel_id = row.get("sid")
+    return "" if panel_id is None else str(panel_id)
+
+
+async def _probe(host: str, port: int) -> bool:
+    try:
+        async with asyncio.timeout(BRIDGE_TIMEOUT):
+            _, writer = await asyncio.open_connection(host, port)
+    except OSError:  # includes TimeoutError
+        return False
+    writer.close()
+    return True

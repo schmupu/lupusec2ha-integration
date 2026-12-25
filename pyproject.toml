@@ -1,0 +1,40 @@
+[project]
+name = "lupusec2ha-integration"
+version = "0.0.1"
+requires-python = ">=3.14.2"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "A", "ASYNC", "B", "C4", "E", "F", "I", "N", "PIE", "PL", "PT", "RET", "RUF",
+  "S", "SIM", "T20", "UP", "W",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use asserts, literal numbers and invented credentials for the fake panel.
+"tests/**" = ["S101", "S105", "S106", "S107", "PLR0911", "PLR0913", "PLR0917", "PLR2004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components", "tests"]
+force-sort-within-sections = true
+combine-as-imports = true
+
+[tool.mypy]
+python_version = "3.14"
+files = ["custom_components", "tests"]
+strict = true
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+# The test plugin ships without type information.
+module = ["pytest_homeassistant_custom_component.*"]
+ignore_missing_imports = true
+follow_untyped_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

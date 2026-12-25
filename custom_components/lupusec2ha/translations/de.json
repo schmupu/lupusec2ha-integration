@@ -1,0 +1,234 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit der Zentrale verbinden",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Zentrale, ohne http://.",
+          "port": "Üblich ist 80, mit HTTPS 443.",
+          "ssl": "Das selbstsignierte Zertifikat der Zentrale wird nicht geprüft.",
+          "username": "Anmeldung an der Weboberfläche der Zentrale. Zum Lesen reicht ein Benutzer ohne Schreibrecht."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Zentrale, ohne http://.",
+          "port": "Üblich ist 80, mit HTTPS 443.",
+          "ssl": "Das selbstsignierte Zertifikat der Zentrale wird nicht geprüft.",
+          "username": "Anmeldung an der Weboberfläche der Zentrale. Zum Lesen reicht ein Benutzer ohne Schreibrecht.",
+          "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu anmelden",
+        "description": "Die Zentrale lehnt die gespeicherte Anmeldung ab.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Zentrale antwortet nicht.",
+      "invalid_auth": "Die Zentrale lehnt die Anmeldung ab.",
+      "invalid_host": "Das ist kein gültiger Hostname und keine gültige IP-Adresse.",
+      "invalid_response": "Unter dieser Adresse antwortet etwas, aber nicht wie eine Lupusec-Zentrale."
+    },
+    "abort": {
+      "already_configured": "Diese Zentrale ist bereits eingerichtet.",
+      "reauth_successful": "Die Anmeldung war erfolgreich.",
+      "reconfigure_successful": "Die Verbindung wurde geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Abfrageintervall"
+        },
+        "data_description": {
+          "scan_interval": "Pause zwischen zwei Statusabfragen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": {
+        "name": "Alarm"
+      },
+      "alarm1": {
+        "name": "Alarm Bereich 1"
+      },
+      "alarm2": {
+        "name": "Alarm Bereich 2"
+      },
+      "battery": {
+        "name": "Batterie"
+      },
+      "carbon_monoxide": {
+        "name": "Kohlenmonoxid"
+      },
+      "condition": {
+        "name": "Allgemeinzustand"
+      },
+      "connectivity": {
+        "name": "Verbindung"
+      },
+      "contact": {
+        "name": "Kontakt"
+      },
+      "doors_open": {
+        "name": "Türkontakte offen"
+      },
+      "glass_break": {
+        "name": "Glasbruch"
+      },
+      "gsm": {
+        "name": "GSM-Störung"
+      },
+      "heat": {
+        "name": "Hitze"
+      },
+      "interference": {
+        "name": "Funkstörung"
+      },
+      "mains": {
+        "name": "Netzausfall"
+      },
+      "motion": {
+        "name": "Bewegung"
+      },
+      "panic": {
+        "name": "Panik"
+      },
+      "shock": {
+        "name": "Erschütterung"
+      },
+      "smoke": {
+        "name": "Rauch"
+      },
+      "switch": {
+        "name": "Zustand"
+      },
+      "tamper": {
+        "name": "Sabotage"
+      },
+      "water": {
+        "name": "Wasser"
+      }
+    },
+    "sensor": {
+      "alarm_type": {
+        "name": "Alarmart"
+      },
+      "brightness": {
+        "name": "Helligkeit"
+      },
+      "co2": {
+        "name": "CO₂"
+      },
+      "energy": {
+        "name": "Energie"
+      },
+      "gust_speed": {
+        "name": "Böengeschwindigkeit"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "illuminance": {
+        "name": "Beleuchtungsstärke"
+      },
+      "lock": {
+        "name": "Schlosszustand",
+        "state": {
+          "open": "Offen",
+          "locked": "Verriegelt",
+          "unlocked": "Entriegelt"
+        }
+      },
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "manual": "Manuell",
+          "auto": "Automatik",
+          "off": "Aus"
+        }
+      },
+      "mode1": {
+        "name": "Modus Bereich 1",
+        "state": {
+          "disarmed": "Unscharf",
+          "armed": "Scharf",
+          "home1": "Home 1",
+          "home2": "Home 2",
+          "home3": "Home 3"
+        }
+      },
+      "mode2": {
+        "name": "Modus Bereich 2",
+        "state": {
+          "disarmed": "Unscharf",
+          "armed": "Scharf",
+          "home1": "Home 1",
+          "home2": "Home 2",
+          "home3": "Home 3"
+        }
+      },
+      "noise": {
+        "name": "Lautstärke"
+      },
+      "position": {
+        "name": "Position"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "pressure": {
+        "name": "Luftdruck"
+      },
+      "setpoint": {
+        "name": "Solltemperatur"
+      },
+      "signal": {
+        "name": "Signalstärke"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "valve": {
+        "name": "Ventilstellung"
+      },
+      "wind_angle": {
+        "name": "Windrichtung"
+      },
+      "wind_speed": {
+        "name": "Windgeschwindigkeit"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Die Zentrale lehnt die Anmeldung ab."
+    },
+    "update_failed": {
+      "message": "Lesen von der Zentrale fehlgeschlagen: {error}"
+    }
+  }
+}

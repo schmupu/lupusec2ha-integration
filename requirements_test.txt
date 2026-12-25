@@ -1,0 +1,8 @@
+# Test environment, Python 3.14. The plugin pins Home Assistant 2026.10.4.
+pytest-homeassistant-custom-component==0.13.375
+# Needed by Home Assistant's MQTT integration (migration feasibility test).
+paho-mqtt==2.1.0
+# Pinned by Home Assistant; newer releases break the plugin's bluetooth fixtures.
+habluetooth==7.1.2
+ruff==0.17.8
+mypy==2.5.0

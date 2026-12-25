@@ -1,0 +1,138 @@
+"""What all entities have in common."""
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+import re
+
+from homeassistant.const import Platform
+from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityDescription
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .api.models import PANEL_ID, Device, Scalar
+from .const import CONF_INSTANCE, DOMAIN
+from .coordinator import LupusecConfigEntry, LupusecCoordinator
+
+type ValueFn = Callable[[Device], Scalar | None]
+
+
+@dataclass(frozen=True, kw_only=True)
+class LupusecDescription(EntityDescription):
+    """Describes an entity. The key is part of the unique_id and must never change.
+
+    Without a ``translation_key`` the key itself names the entity.
+    """
+
+    value_fn: ValueFn
+
+
+def value(key: str) -> ValueFn:
+    """Return a value of the device as it is."""
+    return lambda device: device.values.get(key)
+
+
+def node_id(entry: LupusecConfigEntry, device_id: str) -> str:
+    """Identify a device across all panels, exactly like the add-on does."""
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", device_id)
+    return f"{DOMAIN}_{entry.data[CONF_INSTANCE]}_{safe_id}"
+
+
+def device_info(coordinator: LupusecCoordinator, device: Device) -> DeviceInfo:
+    """Describe a device for the device registry."""
+    info = DeviceInfo(
+        identifiers={(DOMAIN, node_id(coordinator.config_entry, device.id))},
+        name=device.name,
+        manufacturer="Lupus Electronic",
+        model=device.type_name,
+        configuration_url=coordinator.client.url,
+    )
+    if device.id != PANEL_ID:
+        info["serial_number"] = device.id
+        if device.panel_id != device.id:
+            info["hw_version"] = device.panel_id
+        if coordinator.panel_device_id:
+            info["via_device_id"] = coordinator.panel_device_id
+    return info
+
+
+class LupusecEntity(CoordinatorEntity[LupusecCoordinator]):
+    """An entity showing one value of a device."""
+
+    _attr_has_entity_name = True
+    entity_description: LupusecDescription
+
+    def __init__(
+        self,
+        coordinator: LupusecCoordinator,
+        device: Device,
+        description: LupusecDescription,
+    ) -> None:
+        """Initialize."""
+        super().__init__(coordinator)
+        self.entity_description = description
+        self._device_id = device.id
+        self._attr_translation_key = description.translation_key or description.key
+        self._attr_unique_id = _unique_id(coordinator, device, description)
+        self._attr_device_info = device_info(coordinator, device)
+
+    @property
+    def available(self) -> bool:
+        """The panel answers and still knows the device."""
+        return (
+            super().available
+            and self.coordinator.data.device(self._device_id) is not None
+        )
+
+    @property
+    def value(self) -> Scalar | None:
+        """The current value, ``None`` if the panel does not report it."""
+        device = self.coordinator.data.device(self._device_id)
+        return None if device is None else self.entity_description.value_fn(device)
+
+
+def _unique_id(
+    coordinator: LupusecCoordinator, device: Device, description: LupusecDescription
+) -> str:
+    return f"{node_id(coordinator.config_entry, device.id)}_{description.key}"
+
+
+@callback
+def async_add_lupusec_entities[DescriptionT: LupusecDescription](
+    entry: LupusecConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    platform: Platform,
+    entity_class: Callable[[LupusecCoordinator, Device, DescriptionT], LupusecEntity],
+    descriptions: Callable[[Device], Iterable[DescriptionT]],
+) -> None:
+    """Create the entities of a platform, now and whenever something new shows up.
+
+    An entity appears with its first value. One that existed before is created even
+    while its value is missing, so that it is unknown instead of gone.
+    """
+    coordinator = entry.runtime_data
+    registry = er.async_get(coordinator.hass)
+
+    @callback
+    def add_new() -> None:
+        new = []
+        for device in coordinator.data.all_devices():
+            for description in descriptions(device):
+                unique_id = _unique_id(coordinator, device, description)
+                if unique_id in coordinator.known_entities:
+                    continue
+                if (
+                    description.value_fn(device) is None
+                    and registry.async_get_entity_id(platform, DOMAIN, unique_id)
+                    is None
+                ):
+                    continue
+                coordinator.known_entities.add(unique_id)
+                new.append(entity_class(coordinator, device, description))
+        if new:
+            async_add_entities(new)
+
+    entry.async_on_unload(coordinator.async_add_listener(add_new))
+    add_new()
