@@ -2,8 +2,8 @@
 
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 4 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
-nicht testbar und bleibt ein offener Punkt. Etappe 5 ist umgesetzt und mit echtem Add-on
-und Broker an der Fake-Zentrale geprobt; die Probe auf der VM steht aus.
+nicht testbar und bleibt ein offener Punkt. Etappe 5 ist umgesetzt, Umzug
+und Rückweg sind auf der VM an der echten Anlage gelungen. Die Freigabe steht aus.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -194,6 +194,9 @@ Integration und entfernt Einträge, die ein versehentlich gestartetes Add-on neu
 Wer die Integration nach dem Umzug löscht, löscht auch die Entitäten und das Protokoll.
 Zweite Absicherung ist das Backup.
 
+Die Anzeigenamen ohne eigenen Namen wechseln beim Umzug in die Sprache von HA (auf Deutsch
+„Kontakt“ statt „Contact“) und beim Rückweg wieder zurück. Entity-IDs bleiben gleich.
+
 Alarm, Schloss und Tür-Öffner ziehen mit um, sind bis Etappe 6 aber nicht verfügbar.
 
 ### Offene Entscheidung (vor Etappe 7)
@@ -230,7 +233,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
-| 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | umgesetzt, VM-Probe offen |
+| 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | auf der VM gelungen, Freigabe offen |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |
 
