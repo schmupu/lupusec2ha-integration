@@ -28,9 +28,7 @@ READ_PATHS = (
     "/action/deviceListUPICGet",
     "/action/nukiGet",
 )
-# Reading an edit form is a POST as well.
-POST_PATHS = (
-    "/action/deviceEditThermoGet",
+COMMAND_PATHS = (
     "/action/haExecutePost",
     "/action/deviceSwitchDimmerPost",
     "/action/deviceEditThermoPost",
@@ -38,6 +36,8 @@ POST_PATHS = (
     "/action/deviceDoUPICPost",
     "/action/panelCondPost",
 )
+# Reading an edit form is a POST as well.
+POST_PATHS = ("/action/deviceEditThermoGet", *COMMAND_PATHS)
 
 CONTACT_ID = "RF:00aa0001"
 ROOM_SENSOR_ID = "ZS:00aa0002"
@@ -189,6 +189,8 @@ class FakePanel:
         self.token_unauthorized = 0  # next N token requests get 401
         self.outage: Outage | None = None
         self.broken: dict[str, Broken] = {}
+        self.read_only = False  # commands get 403, like for a user without rights
+        self.drops: dict[str, int] = {}  # next N requests lose their connection
         self.control_chars = False
         self.nuki_failures = 0  # next N Nuki commands are answered with result 0
         self.state_delay = 0.0  # seconds until a command changes the state
@@ -256,7 +258,9 @@ class FakePanel:
         self.requests.append(entry)
         if delay := self.delays.get(request.path):
             await asyncio.sleep(delay)
-        if self.outage is Outage.DROP:
+        drops = self.drops.get(request.path, 0)
+        self.drops[request.path] = max(0, drops - 1)
+        if drops or self.outage is Outage.DROP:
             assert request.transport is not None
             request.transport.close()
             return web.Response()
@@ -264,7 +268,9 @@ class FakePanel:
         entry.status = response.status
         return response
 
-    def _respond(self, request: web.Request, entry: LoggedRequest) -> web.Response:
+    def _respond(  # noqa: PLR0912
+        self, request: web.Request, entry: LoggedRequest
+    ) -> web.Response:
         if self.outage is Outage.ERROR:
             return web.Response(status=500, text="boom")
         if not self._basic_auth_ok(request):
@@ -289,6 +295,8 @@ class FakePanel:
             return web.Response(status=401, text="unauthorized")
         elif not self._token_ok(entry.token):
             return web.Response(status=401, text="invalid token")
+        elif self.read_only and path in COMMAND_PATHS:
+            return web.Response(status=403, text="no rights")
 
         self._apply_pending()
         broken = self.broken.get(path)

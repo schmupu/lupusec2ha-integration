@@ -1,4 +1,4 @@
-"""Read access to the web interface of a Lupusec panel."""
+"""Access to the web interface of a Lupusec panel."""
 
 import asyncio
 import base64
@@ -10,12 +10,23 @@ from typing import Any, Final
 import aiohttp
 from yarl import URL
 
-from .errors import LupusecAuthError, LupusecConnectionError, LupusecResponseError
+from .commands import Request
+from .errors import (
+    LupusecAuthError,
+    LupusecCommandError,
+    LupusecConnectionError,
+    LupusecResponseError,
+)
 from .models import RawRow
 from .parse import parse_json
 
 TIMEOUT: Final = 5.0
 """The panel answers within a fraction of a second; this finds a dead one soon."""
+COMMAND_TIMEOUT: Final = 15.0
+"""The panel answers a command only when it has carried it out."""
+COMMAND_MAX_WAIT: Final = 10.0
+"""A command that could not start by then is dropped: better none than a late one."""
+COMMAND_CONNECTIONS: Final = 4
 TOKEN_TTL: Final = 60.0
 BRIDGE_TIMEOUT: Final = 2.0
 
@@ -23,7 +34,10 @@ _REFUSED: Final = (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN)
 
 
 class LupusecClient:
-    """Reads from the panel, strictly one request at a time.
+    """Reads from the panel, strictly one request at a time, and sends commands.
+
+    Commands run next to the reads, so that a slow one holds up nothing else. The
+    caller sends the commands of one device one after the other.
 
     The session must accept the panel's self-signed certificate and should not keep
     cookies. The caller owns and closes it.
@@ -39,6 +53,7 @@ class LupusecClient:
         *,
         https: bool = False,
         timeout: float = TIMEOUT,
+        command_timeout: float = COMMAND_TIMEOUT,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """Initialize without any request. Raises ``ValueError`` for a bad host."""
@@ -49,8 +64,11 @@ class LupusecClient:
         login = base64.b64encode(f"{username}:{password}".encode()).decode()
         self._auth = f"Basic {login}"
         self._timeout = aiohttp.ClientTimeout(total=timeout)
+        self._command_timeout = aiohttp.ClientTimeout(total=command_timeout)
         self._clock = clock
         self._lock = asyncio.Lock()
+        self._token_lock = asyncio.Lock()
+        self._command_slots = asyncio.Semaphore(COMMAND_CONNECTIONS)
         self._token: str | None = None
         self._token_time = 0.0
         self._last_rows: dict[str, list[RawRow]] = {}
@@ -122,6 +140,29 @@ class LupusecClient:
             return None
         return await _probe(host, port)
 
+    # ---- commands ---------------------------------------------------------------
+
+    async def async_command(self, request: Request, max_wait: float) -> None:
+        """Carry out a command. It must do no harm when it arrives twice."""
+        path = request.path
+        if max_wait <= 0:
+            raise LupusecCommandError(f"{path} waited too long")
+        try:
+            async with asyncio.timeout(max_wait):
+                await self._command_slots.acquire()
+        except TimeoutError as err:
+            raise LupusecCommandError(f"{path} waited too long") from err
+        try:
+            status, _ = await self._send_with_token(
+                "POST", path, request.form, command=True
+            )
+        finally:
+            self._command_slots.release()
+        if status in _REFUSED:
+            raise LupusecAuthError(f"HTTP {status} for {path}")
+        if status >= HTTPStatus.BAD_REQUEST:
+            raise LupusecResponseError(f"HTTP {status} for {path}")
+
     # ---- requests ---------------------------------------------------------------
 
     async def _get_optional_rows(self, path: str, key: str) -> list[RawRow]:
@@ -143,16 +184,33 @@ class LupusecClient:
         self, method: str, path: str, form: dict[str, str] | None = None
     ) -> dict[str, Any]:
         async with self._lock:
-            status, text = await self._send(method, path, await self._get_token(), form)
-            if status in _REFUSED:
-                # A token can become invalid early, e.g. by another login.
-                self._token = None
-                status, text = await self._send(
-                    method, path, await self._get_token(), form
-                )
+            status, text = await self._send_with_token(method, path, form)
         return _decode(path, status, text)
 
+    async def _send_with_token(
+        self,
+        method: str,
+        path: str,
+        form: dict[str, str] | None,
+        *,
+        command: bool = False,
+    ) -> tuple[int, str]:
+        token = await self._get_token()
+        answer = await self._send(method, path, token, form, command=command)
+        if answer[0] in _REFUSED:
+            # A token can become invalid early, e.g. by another login.
+            if self._token == token:
+                self._token = None
+            token = await self._get_token()
+            answer = await self._send(method, path, token, form, command=command)
+        return answer
+
     async def _get_token(self) -> str:
+        """Reads and commands share the token; only one asks for a new one."""
+        async with self._token_lock:
+            return await self._get_token_locked()
+
+    async def _get_token_locked(self) -> str:
         if self._token and self._clock() - self._token_time < TOKEN_TTL:
             return self._token
         path = "/action/tokenGet"
@@ -173,28 +231,52 @@ class LupusecClient:
         path: str,
         token: str | None = None,
         form: dict[str, str] | None = None,
+        *,
+        command: bool = False,
+    ) -> tuple[int, str]:
+        try:
+            return await self._send_once(method, path, token, form, command=command)
+        except aiohttp.ClientConnectorError as err:
+            raise _connection_error(path, err) from err
+        except (aiohttp.ClientError, OSError) as err:
+            if not command or isinstance(err, TimeoutError):
+                raise _connection_error(path, err) from err
+        # Typically an idle connection the panel closed just as it was used again.
+        # aiohttp repeats only GET requests by itself.
+        try:
+            return await self._send_once(method, path, token, form, command=command)
+        except (aiohttp.ClientError, OSError) as err:
+            raise _connection_error(path, err) from err
+
+    async def _send_once(
+        self,
+        method: str,
+        path: str,
+        token: str | None,
+        form: dict[str, str] | None,
+        *,
+        command: bool,
     ) -> tuple[int, str]:
         headers = {"Authorization": self._auth}
         if token:
             headers["X-Token"] = token
-        try:
-            async with self._session.request(
-                method,
-                self._base.with_path(path),
-                headers=headers,
-                data=form,
-                timeout=self._timeout,
-                # Never hand the login on to another address.
-                allow_redirects=False,
-            ) as response:
-                body = await response.read()
-        except TimeoutError as err:
-            raise LupusecConnectionError(f"Timeout for {path}") from err
-        except (aiohttp.ClientError, OSError) as err:
-            raise LupusecConnectionError(
-                f"{path} failed: {type(err).__name__}"
-            ) from err
+        async with self._session.request(
+            method,
+            self._base.with_path(path),
+            headers=headers,
+            data=form,
+            timeout=self._command_timeout if command else self._timeout,
+            # Never hand the login on to another address.
+            allow_redirects=False,
+        ) as response:
+            body = await response.read()
         return response.status, body.decode(errors="replace")
+
+
+def _connection_error(path: str, err: Exception) -> LupusecConnectionError:
+    if isinstance(err, TimeoutError):
+        return LupusecConnectionError(f"Timeout for {path}")
+    return LupusecConnectionError(f"{path} failed: {type(err).__name__}")
 
 
 def _decode(path: str, status: int, text: str) -> dict[str, Any]:

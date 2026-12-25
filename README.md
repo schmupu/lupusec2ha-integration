@@ -4,9 +4,13 @@ Native Home Assistant integration (custom component, installable via HACS) for
 Lupusec alarm systems. It talks to the panel directly, without MQTT.
 
 **Status:** early development. The integration shows contacts, detectors, room
-sensors, energy meters, the arming mode and the condition of all devices as sensors.
-It never sends commands, so nothing can be switched, armed or unlocked yet. So far it
-has only been tested with a fake panel.
+sensors, energy meters, the arming mode and the condition of all devices as sensors,
+and controls switches and lights. Nothing else can be controlled, armed or unlocked
+yet. Reading has been compared with the add-on on a real panel; switching and dimming
+have only been tested with a fake panel.
+
+Switches and lights need a panel user with write access. Which of them may be
+controlled is an option of the integration; the others appear as read-only sensors.
 
 Do not install it next to the add-on in your real Home Assistant yet: all entities
 would exist twice. Until version 1.0, use the add-on:

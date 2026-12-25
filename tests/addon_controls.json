@@ -1,0 +1,1264 @@
+{
+ "entities": {
+  "type_contact": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "contact"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_dimmer": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "light",
+    "light"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_electric_meter": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "energy"
+   ],
+   [
+    "sensor",
+    "power"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_heatdetector": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_hue": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "light",
+    "light"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_ir_remotecontrol": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_kpad": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_kpad_outdoor": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_lightsensor": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "humidity"
+   ],
+   [
+    "sensor",
+    "illuminance"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "sensor",
+    "temperature"
+   ]
+  ],
+  "type_motion": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_nuki": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "lock"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_panic_button": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_pswitch": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "switch",
+    "relay"
+   ]
+  ],
+  "type_raumsensor20": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "sensor",
+    "temperature"
+   ]
+  ],
+  "type_raumsensor54": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "co2"
+   ],
+   [
+    "sensor",
+    "gust_speed"
+   ],
+   [
+    "sensor",
+    "humidity"
+   ],
+   [
+    "sensor",
+    "noise"
+   ],
+   [
+    "sensor",
+    "pressure"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "sensor",
+    "temperature"
+   ],
+   [
+    "sensor",
+    "wind_angle"
+   ],
+   [
+    "sensor",
+    "wind_speed"
+   ]
+  ],
+  "type_repeater": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_sensor_co": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_sensor_fire": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_sensor_glas": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_sensor_water": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_shock_sensor": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_shutter": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "level"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_siren": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_smart_switch": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_statusanzeige": [
+   [
+    "binary_sensor",
+    "alarm"
+   ],
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "alarm_type"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ],
+  "type_switch": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "switch",
+    "relay"
+   ]
+  ],
+  "type_switch_power": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "energy"
+   ],
+   [
+    "sensor",
+    "power"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "switch",
+    "relay"
+   ]
+  ],
+  "type_thermostat": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "mode"
+   ],
+   [
+    "sensor",
+    "setpoint"
+   ],
+   [
+    "sensor",
+    "signal"
+   ],
+   [
+    "sensor",
+    "temperature"
+   ],
+   [
+    "sensor",
+    "valve"
+   ]
+  ],
+  "type_unknown": [
+   [
+    "binary_sensor",
+    "battery"
+   ],
+   [
+    "binary_sensor",
+    "condition"
+   ],
+   [
+    "binary_sensor",
+    "connectivity"
+   ],
+   [
+    "binary_sensor",
+    "tamper"
+   ],
+   [
+    "sensor",
+    "signal"
+   ]
+  ]
+ },
+ "commands": [
+  {
+   "command": {
+    "kind": "power",
+    "on": true
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&sw=on&pd="
+   },
+   "expected": {
+    "status_ex": true
+   }
+  },
+  {
+   "command": {
+    "kind": "power",
+    "on": false
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&sw=off&pd="
+   },
+   "expected": {
+    "status_ex": false
+   }
+  },
+  {
+   "command": {
+    "kind": "brightness",
+    "percent": 1
+   },
+   "path": "/action/deviceSwitchDimmerPost",
+   "form": {
+    "id": "ZS:00aa0004",
+    "level": "1"
+   },
+   "expected": {
+    "level": 1,
+    "status_ex": true
+   }
+  },
+  {
+   "command": {
+    "kind": "brightness",
+    "percent": 33
+   },
+   "path": "/action/deviceSwitchDimmerPost",
+   "form": {
+    "id": "ZS:00aa0004",
+    "level": "33"
+   },
+   "expected": {
+    "level": 33,
+    "status_ex": true
+   }
+  },
+  {
+   "command": {
+    "kind": "brightness",
+    "percent": 50
+   },
+   "path": "/action/deviceSwitchDimmerPost",
+   "form": {
+    "id": "ZS:00aa0004",
+    "level": "50"
+   },
+   "expected": {
+    "level": 50,
+    "status_ex": true
+   }
+  },
+  {
+   "command": {
+    "kind": "brightness",
+    "percent": 99
+   },
+   "path": "/action/deviceSwitchDimmerPost",
+   "form": {
+    "id": "ZS:00aa0004",
+    "level": "99"
+   },
+   "expected": {
+    "level": 99,
+    "status_ex": true
+   }
+  },
+  {
+   "command": {
+    "kind": "brightness",
+    "percent": 100
+   },
+   "path": "/action/deviceSwitchDimmerPost",
+   "form": {
+    "id": "ZS:00aa0004",
+    "level": "100"
+   },
+   "expected": {
+    "level": 100,
+    "status_ex": true
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 0,
+    "sat": 0
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=0,0,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 0,
+    "sat": 0,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 0,
+    "sat": 100
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=0,254,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 0,
+    "sat": 100,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 1,
+    "sat": 1
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=0,2,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 1,
+    "sat": 1,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 30,
+    "sat": 55
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=21,139,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 30,
+    "sat": 55,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 119,
+    "sat": 73
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=83,185,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 119,
+    "sat": 73,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 240,
+    "sat": 99
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=169,251,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 240,
+    "sat": 99,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 359,
+    "sat": 50
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=253,127,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 359,
+    "sat": 50,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 360,
+    "sat": 100
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=254,254,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 360,
+    "sat": 100,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "color",
+    "hue": 210.6,
+    "sat": 41.2
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=148,104,-1,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "hue": 210.6,
+    "sat": 41.2,
+    "hue_cmode": 0
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 2000
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,500,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 2000,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 2200
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,500,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 2200,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 2201
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,499,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 2201,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 2700
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,461,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 2700,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 3456
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,403,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 3456,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 4000
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,361,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 4000,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 5000
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,284,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 5000,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 6499
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 6499,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 6500
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 6500,
+    "hue_cmode": 2
+   }
+  },
+  {
+   "command": {
+    "kind": "colorTemp",
+    "kelvin": 7000
+   },
+   "path": "/action/haExecutePost",
+   "form": {
+    "exec": "a=1&z=4&dimmer=on&hue=-1,-1,169,-1,-1&pd="
+   },
+   "expected": {
+    "status_ex": true,
+    "ctempk": 7000,
+    "hue_cmode": 2
+   }
+  }
+ ]
+}

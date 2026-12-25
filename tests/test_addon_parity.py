@@ -1,7 +1,8 @@
 """The integration has the same entities with the same values as the add-on.
 
 ``addon_entities.json`` was written by the add-on's own code (0.5.3) without any
-control enabled, from invented devices.
+control enabled, from invented devices. ``addon_controls.json`` holds the entities
+with switches and lights enabled, and what the add-on sends and expects.
 """
 
 import json
@@ -11,14 +12,26 @@ from typing import Any
 from homeassistant.const import Platform
 import pytest
 
-from custom_components.lupusec2ha import binary_sensor, sensor
+from custom_components.lupusec2ha import binary_sensor, light, sensor, switch
+from custom_components.lupusec2ha.api.commands import (
+    Brightness,
+    Color,
+    ColorTemperature,
+    Command,
+    Power,
+    Request,
+    expected_after,
+    request_for,
+)
 from custom_components.lupusec2ha.api.models import Device, panel_as_device
 from custom_components.lupusec2ha.api.parse import normalize_device, normalize_panel
+from custom_components.lupusec2ha.const import Control
 
 HERE = Path(__file__).parent
 INTEGRATION = HERE.parent / "custom_components" / "lupusec2ha"
 ADDON: dict[str, Any] = json.loads((HERE / "addon_entities.json").read_text())
 TEXTS: dict[str, Any] = json.loads((INTEGRATION / "translations/en.json").read_text())
+CONTROLS: dict[str, Any] = json.loads((HERE / "addon_controls.json").read_text())
 ICONS: dict[str, Any] = json.loads((INTEGRATION / "icons.json").read_text())
 PLATFORMS = {Platform.BINARY_SENSOR: binary_sensor, Platform.SENSOR: sensor}
 
@@ -82,6 +95,42 @@ def test_same_panel_values(sample: dict[str, Any]) -> None:
     assert _state(panel) == sample["state"]
 
 
+@pytest.mark.parametrize("family", CONTROLS["entities"])
+def test_same_entities_with_switches_and_lights(family: str) -> None:
+    device = Device("x", "x", 0, "x", family, "x")
+    platforms = PLATFORMS | {Platform.LIGHT: light, Platform.SWITCH: switch}
+    offered = [
+        [platform, item.key]
+        for platform, module in platforms.items()
+        for item in module.descriptions(device)
+        if item.offered_with({Control.SWITCH, Control.LIGHT})
+    ]
+
+    assert sorted(offered) == CONTROLS["entities"][family]
+
+
+@pytest.mark.parametrize(
+    "sample", CONTROLS["commands"], ids=lambda s: str(s["command"].values())
+)
+def test_same_commands(sample: dict[str, Any]) -> None:
+    device = Device("1-004-74", "ZS:00aa0004", 74, "x", "type_hue", "x", 1, 4)
+    match sample["command"]:
+        case {"kind": "power", "on": on}:
+            command: Command = Power(on)
+        case {"kind": "brightness", "percent": percent}:
+            command = Brightness(percent)
+        case {"kind": "color", "hue": hue, "sat": saturation}:
+            command = Color(hue, saturation)
+        case {"kind": "colorTemp", "kelvin": kelvin}:
+            command = ColorTemperature(kelvin)
+        case _:
+            pytest.fail("unknown command")
+
+    assert request_for(device, command) == Request(sample["path"], sample["form"])
+    expected = {item.key: item.value for item in expected_after(command)}
+    assert expected == sample["expected"]
+
+
 def test_translations_are_complete_and_used() -> None:
     german = json.loads((INTEGRATION / "translations/de.json").read_text())
     used: dict[str, set[str]] = {platform: set() for platform in PLATFORMS}
@@ -99,3 +148,4 @@ def test_translations_are_complete_and_used() -> None:
 
     for texts in (TEXTS, german):
         assert {p: set(t) for p, t in texts["entity"].items()} == used
+        assert set(texts["selector"]["controls"]["options"]) == set(Control)

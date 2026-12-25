@@ -1,6 +1,8 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 bis 2 freigegeben, Etappe 3 in Arbeit. Die Integration zeigt alle Sensoren und kann nichts schalten.
+Freigegeben am 24.12.2026. Status: Etappen 0 bis 2 freigegeben. Etappe 3 ist umgesetzt
+und gegen die Fake-Zentrale geprüft, die Freigabe ist offen. An der echten Anlage wurde
+noch nichts geschaltet.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -27,8 +29,9 @@ Add-on und Neustart. Das folgt auf der VM in Etappe 5.
 
 ```
 custom_components/lupusec2ha/
-  api/             Client, Parser, Gerätetypen, Befehle (ohne HA-Importe)
-  coordinator.py   Abfrage, Online-Status, Erwartungswerte
+  api/             Client, Parser, Gerätetypen, Befehle, Erwartungswerte (ohne HA-Importe)
+  coordinator.py   Abfrage, Online-Status
+  control.py       Reihenfolge und Zusammenfassen der Befehle
   migration.py     Umzug vom Add-on
   config_flow.py, entity.py, diagnostics.py, je Plattform eine Datei
   brand/, translations/ (de, en)
@@ -39,8 +42,7 @@ tests/   docs/   hacs.json
 
 - `aiohttp`, eine Verbindung für Abfragen, bis zu vier für Befehle. Befehle
   desselben Geräts laufen nacheinander.
-- Stand Etappe 1: Der Client kann nur lesen. Befehlsverbindungen, Verfall und deren
-  Zeitlimits folgen mit den ersten Befehlen in Etappe 3.
+- Bricht die Verbindung bei einem Befehl ab, wird er einmal wiederholt.
 - Token-Gültigkeit 60 s. Nach 401/403 wird es einmal neu geholt.
 - Zeitlimit 5 s für Abfragen, 15 s für Befehle, 30 s für Nuki.
 - Befehle verfallen nach 10 s Wartezeit, bei Nuki nach 20 s.
@@ -50,8 +52,8 @@ tests/   docs/   hacs.json
 ### Config Flow und Optionen
 
 - Einrichtung: IP, Port, HTTPS, Benutzer, Passwort. Dazu Neuanmeldung und Ändern der Adresse.
-- Optionen: Abfrageintervall (vorhanden). Freigegebene Steuerungen folgen in Etappe 3,
-  Nuki-Türkontakt und Alarm-Code in Etappe 6.
+- Optionen: Abfrageintervall und freigegebene Steuerungen (bisher Schalter und Licht,
+  beide wie beim Add-on ab Werk an). Nuki-Türkontakt und Alarm-Code folgen in Etappe 6.
 - Die erste Zentrale erhält die Instanz `lupusec` wie beim Add-on, weitere `lupusec_2` usw.
   Die Instanz ist Teil der `unique_id`.
 
@@ -62,7 +64,7 @@ tests/   docs/   hacs.json
 - Lehnt die Zentrale die Anmeldung ab, fragt HA nach dem Passwort. Die Abfrage läuft
   trotzdem weiter und die Rückfrage verschwindet, sobald es wieder klappt. Die Zentrale
   lehnt nämlich gelegentlich auch gültige Anmeldungen ab.
-- Nach Befehlen wird sofort nachgelesen. `async_request_refresh` bremst auf 10 s,
+- Nach Befehlen wird nach 1 s und 4 s nachgelesen, gezählt ab dem letzten Befehl. `async_request_refresh` bremst auf 10 s,
   `async_refresh` nicht. Es wartet einen laufenden Abruf ab und liest dann neu.
 - Fehlt ein einzelnes Gerät in den Antworten, bleibt sein letzter Stand für zwei Abfragen
   stehen, danach ist es nicht verfügbar. Gelöscht wird es nie automatisch (das Add-on
@@ -70,13 +72,28 @@ tests/   docs/   hacs.json
 - Erwartungswerte verhindern, dass Schalter nach einem Befehl kurz zurückspringen.
   Für Alarmzustände gibt es keine.
 
+### Befehle und Erwartungswerte (Etappe 3)
+
+Das Verhalten stammt aus dem Add-on, `tests/addon_controls.json` aus dessen Code:
+
+- Der gewünschte Wert erscheint sofort und bleibt stehen, bis die Zentrale ihn nach dem
+  Ende des Befehls meldet, höchstens 10 s (Helligkeit und Farbe 15 s).
+- Während ein Befehl läuft, bleibt je Gerät nur der neueste wartende Wert übrig. „Aus“
+  verwirft wartende Helligkeiten, „Ein“ direkt nach einer Helligkeit wird nicht gesendet.
+- Scheitert ein Befehl, erscheint wieder der gemeldete Wert und HA zeigt einen Fehler.
+
+Abweichung vom Add-on: Überholt ein Befehl einen noch nicht bestätigten mit anderem Wert,
+gilt die volle Haltezeit. Sonst hält die Integration bei schnellem Ein-Aus den alten
+Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in diesen 10 bis
+15 s zusätzlich von Hand schaltet, sieht das erst danach.
+
 ### Plattformen
 
 `binary_sensor`, `sensor`, `switch`, `light`, `cover`, `climate`, `number`, `button`,
 `lock`, `alarm_control_panel`.
 
-Stand Etappe 2: `binary_sensor` und `sensor`. Solange Schalter, Lampen und Schloss noch
-fehlen, zeigen nur lesende Entitäten deren Zustand, wie beim Add-on ohne Steuerung. Jede
+Stand Etappe 3: `binary_sensor`, `sensor`, `switch` und `light`. Was nicht freigegeben ist
+oder noch fehlt, zeigen nur lesende Entitäten, wie beim Add-on ohne Steuerung. Jede
 Entität erscheint mit ihrem ersten Wert. `tests/addon_entities.json` stammt aus dem Code
 des Add-ons und ist der Sollwert für Entitäten und Werte.
 
@@ -174,7 +191,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 0 | Gerüst, CI, Fake-Zentrale, Umzug als Machbarkeitstest | Geräte- und Entity-IDs bleiben im Test erhalten | freigegeben |
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
-| 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | in Arbeit |
+| 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | umgesetzt, Freigabe offen |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | offen |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | offen |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | offen |

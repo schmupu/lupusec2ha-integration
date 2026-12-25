@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api.models import Device
+from .const import Control
 from .coordinator import LupusecConfigEntry
 from .entity import (
     LupusecDescription,
@@ -88,13 +89,21 @@ _COMMON: Final = (
         enabled=False,
     ),
 )
-_ON_STATE: Final = (
-    LupusecBinarySensorDescription(
-        key="switch",
-        device_class=BinarySensorDeviceClass.POWER,
-        value_fn=value("status_ex"),
-    ),
-)
+
+
+def _on_state(hidden_by: Control) -> tuple[LupusecBinarySensorDescription, ...]:
+    return (
+        LupusecBinarySensorDescription(
+            key="switch",
+            device_class=BinarySensorDeviceClass.POWER,
+            hidden_by=hidden_by,
+            value_fn=value("status_ex"),
+        ),
+    )
+
+
+_SWITCH_STATE: Final = _on_state(Control.SWITCH)
+_LIGHT_STATE: Final = _on_state(Control.LIGHT)
 _OTHER_ALARM: Final = _alarm("alarm", BinarySensorDeviceClass.SAFETY)
 
 _FAMILIES: Final[dict[str, tuple[LupusecBinarySensorDescription, ...]]] = {
@@ -123,11 +132,11 @@ _FAMILIES: Final[dict[str, tuple[LupusecBinarySensorDescription, ...]]] = {
     "type_statusanzeige": _OTHER_ALARM,
     "type_repeater": _OTHER_ALARM,
     "type_smart_switch": _OTHER_ALARM,
-    "type_switch": _ON_STATE,
-    "type_pswitch": _ON_STATE,
-    "type_switch_power": _ON_STATE,
-    "type_dimmer": _ON_STATE,
-    "type_hue": _ON_STATE,
+    "type_switch": _SWITCH_STATE,
+    "type_pswitch": _SWITCH_STATE,
+    "type_switch_power": _SWITCH_STATE,
+    "type_dimmer": _LIGHT_STATE,
+    "type_hue": _LIGHT_STATE,
 }
 
 _PANEL: Final = (

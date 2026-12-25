@@ -1,6 +1,6 @@
 """What all entities have in common."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Set as AbstractSet
 from dataclasses import dataclass
 import re
 from typing import Any
@@ -13,8 +13,9 @@ from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .api.commands import Command
 from .api.models import PANEL_ID, Device, Scalar
-from .const import CONF_INSTANCE, DOMAIN
+from .const import CONF_INSTANCE, DOMAIN, Control
 from .coordinator import LupusecConfigEntry, LupusecCoordinator
 
 type ValueFn = Callable[[Device], Scalar | None]
@@ -28,6 +29,16 @@ class LupusecDescription(EntityDescription):
     """
 
     value_fn: ValueFn
+    control: Control | None = None
+    """Only exists while this control is enabled."""
+    hidden_by: Control | None = None
+    """Read-only stand-in, only exists while this control is not enabled."""
+
+    def offered_with(self, controls: AbstractSet[Control]) -> bool:
+        """Whether the entity exists with these controls enabled."""
+        return (
+            self.control is None or self.control in controls
+        ) and self.hidden_by not in controls
 
 
 def value(key: str) -> ValueFn:
@@ -87,15 +98,21 @@ class LupusecEntity(CoordinatorEntity[LupusecCoordinator]):
     @property
     def available(self) -> bool:
         """The panel answers and still knows the device."""
-        return (
-            super().available
-            and self.coordinator.data.device(self._device_id) is not None
-        )
+        return super().available and self.device is not None
+
+    @property
+    def device(self) -> Device | None:
+        """What is known about the device."""
+        return self.coordinator.data.device(self._device_id)
+
+    async def async_send(self, *commands: Command) -> None:
+        """Control the device."""
+        await self.coordinator.commander.async_send(self._device_id, *commands)
 
     @property
     def value(self) -> Scalar | None:
         """The current value, ``None`` if the panel does not report it."""
-        device = self.coordinator.data.device(self._device_id)
+        device = self.device
         return None if device is None else self.entity_description.value_fn(device)
 
 
@@ -116,7 +133,8 @@ def async_add_lupusec_entities[DescriptionT: LupusecDescription](
     """Create the entities of a platform, now and whenever something new shows up.
 
     An entity appears with its first value. One that existed before is created even
-    while its value is missing, so that it is unknown instead of gone.
+    while its value is missing, so that it is unknown instead of gone. Entities the
+    enabled controls rule out are removed; Home Assistant remembers their settings.
     """
     coordinator = entry.runtime_data
     registry = er.async_get(coordinator.hass)
@@ -129,11 +147,12 @@ def async_add_lupusec_entities[DescriptionT: LupusecDescription](
                 unique_id = _unique_id(coordinator, device, description)
                 if unique_id in coordinator.known_entities:
                     continue
-                if (
-                    description.value_fn(device) is None
-                    and registry.async_get_entity_id(platform, DOMAIN, unique_id)
-                    is None
-                ):
+                entity_id = registry.async_get_entity_id(platform, DOMAIN, unique_id)
+                if not description.offered_with(coordinator.controls):
+                    if entity_id:
+                        registry.async_remove(entity_id)
+                    continue
+                if description.value_fn(device) is None and entity_id is None:
                     continue
                 coordinator.known_entities.add(unique_id)
                 new.append(entity_class(coordinator, device, description))
