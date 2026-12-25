@@ -1,7 +1,7 @@
 """Sensors: measured values, operating modes and signal strength."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, override
 
 from homeassistant.components.sensor import (
@@ -28,6 +28,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api.models import Device, Scalar
+from .const import Control
 from .coordinator import LupusecConfigEntry
 from .entity import (
     LupusecDescription,
@@ -128,8 +129,9 @@ _METER: Final = (
         value_fn=value("powertotal"),
     ),
 )
-_BRIGHTNESS: Final = _measurement(
-    "level", "level", None, PERCENTAGE, translation_key="brightness"
+_BRIGHTNESS: Final = replace(
+    _measurement("level", "level", None, PERCENTAGE, translation_key="brightness"),
+    hidden_by=Control.LIGHT,
 )
 
 _FAMILIES: Final[dict[str, tuple[LupusecSensorDescription, ...]]] = {

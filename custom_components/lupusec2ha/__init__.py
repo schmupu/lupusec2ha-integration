@@ -11,7 +11,12 @@ from .const import DOMAIN
 from .coordinator import LupusecConfigEntry, LupusecCoordinator, create_client
 from .entity import device_fields, node_id
 
-PLATFORMS: Final = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: Final = [
+    Platform.BINARY_SENSOR,
+    Platform.LIGHT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: LupusecConfigEntry) -> bool:

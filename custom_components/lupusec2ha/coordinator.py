@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Mapping
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any, Final, override
 
@@ -16,16 +16,25 @@ from homeassistant.const import (
     CONF_SSL,
     CONF_USERNAME,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api.client import LupusecClient
 from .api.errors import LupusecAuthError, LupusecError
+from .api.expectations import Expectations
 from .api.models import RawRow, Snapshot
 from .api.snapshot import TYPE_NUKI, TYPE_THERMOSTAT, build_snapshot, ids_of_type
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import (
+    CONF_CONTROLS,
+    DEFAULT_CONTROLS,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    Control,
+)
+from .control import Commander
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,6 +45,8 @@ MAX_PAUSE: Final = 30.0
 """Longest pause between two tries while the panel does not answer."""
 SLOW_INTERVAL: Final = 60.0
 AUTH_RETRY_PAUSE: Final = 1.0
+READ_BACK_AFTER: Final = (1.0, 4.0)
+"""The panel needs a moment to apply a command."""
 
 type LupusecConfigEntry = ConfigEntry[LupusecCoordinator]
 
@@ -56,9 +67,8 @@ def create_client(hass: HomeAssistant, data: Mapping[str, Any]) -> LupusecClient
 class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
     """Reads panel and device lists; every minute also what changes rarely.
 
-    To read right after a command, await ``async_refresh``: unlike
-    ``async_request_refresh`` it has no cooldown, and it starts a new read after one
-    that is under way.
+    ``data`` holds the panel's values and, on top of them, those that commands are
+    expected to produce.
     """
 
     config_entry: LupusecConfigEntry
@@ -79,7 +89,17 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
             always_update=False,
         )
         self.client = client
-        self._loaded = False
+        self.expectations = Expectations(hass.loop.time)
+        self.controls = frozenset(
+            Control(control)
+            for control in entry.options.get(CONF_CONTROLS, DEFAULT_CONTROLS)
+        )
+        self.commander = Commander(self)
+        self._reported: Snapshot | None = None
+        """What the panel itself reported last."""
+        self._shown_meanwhile = False
+        self._read_back: list[CALLBACK_TYPE] = []
+        entry.async_on_unload(self._cancel_read_back)
         self._failures = 0
         self._forms: dict[str, RawRow] = {}
         self._nuki_reachable: bool | None = None
@@ -92,13 +112,50 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
 
     @override
     async def _async_update_data(self) -> Snapshot:
+        self._shown_meanwhile = False
+        try:
+            self._reported = await self._read_all()
+        finally:
+            if self._shown_meanwhile:
+                # The base class compares with the data from before this read.
+                self.hass.loop.call_soon(self.async_update_listeners)
+        return self.expectations.apply(self._reported)
+
+    @callback
+    def async_show_expectations(self) -> None:
+        """Show changed expectations at once instead of after the next poll."""
+        if self._reported is None:
+            return
+        self._shown_meanwhile = True
+        self.data = self.expectations.apply(self._reported)
+        self.async_update_listeners()
+
+    @callback
+    def async_read_back(self) -> None:
+        """Read the result of a command; counted from the last command."""
+        self._cancel_read_back()
+
+        async def refresh(_now: datetime) -> None:
+            await self.async_refresh()
+
+        self._read_back = [
+            async_call_later(self.hass, delay, refresh) for delay in READ_BACK_AFTER
+        ]
+
+    @callback
+    def _cancel_read_back(self) -> None:
+        for cancel in self._read_back:
+            cancel()
+        self._read_back = []
+
+    async def _read_all(self) -> Snapshot:
         try:
             snapshot = await self._read()
         except LupusecError as err:
             return await self._handle_failure(err)
-        if self._loaded:
-            self._bridge_gaps(snapshot)
-        self._loaded = True
+        if self._reported is not None:
+            self._bridge_gaps(self._reported, snapshot)
+        self.expectations.settle(snapshot)
         if self._failures:
             self._failures = 0
             self._dismiss_reauth()
@@ -110,10 +167,10 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
         self._start_slow_read(rows)
         return build_snapshot(panel, rows, self._forms, self._nuki_reachable)
 
-    def _bridge_gaps(self, snapshot: Snapshot) -> None:
+    def _bridge_gaps(self, before: Snapshot, snapshot: Snapshot) -> None:
         """Keep a device that is suddenly missing for a moment."""
         missing = {}
-        for device_id, device in self.data.devices.items():
+        for device_id, device in before.devices.items():
             if device_id in snapshot.devices:
                 continue
             count = self._missing.get(device_id, 0) + 1
@@ -124,12 +181,12 @@ class LupusecCoordinator(DataUpdateCoordinator[Snapshot]):
 
     async def _handle_failure(self, err: LupusecError) -> Snapshot:
         """Keep the last data at first: single requests do fail now and then."""
-        if not self._loaded:
+        if self._reported is None:
             return await self._handle_first_failure(err)
         self._failures += 1
         if self._failures < OFFLINE_AFTER:
             _LOGGER.debug("Failure %s: %s", self._failures, err)
-            return self.data
+            return self._reported
         if isinstance(err, LupusecAuthError):
             # Not ConfigEntryAuthFailed, which would end polling for good: the panel
             # also refuses valid logins at times.

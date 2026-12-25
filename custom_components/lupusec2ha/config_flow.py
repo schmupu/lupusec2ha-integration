@@ -25,6 +25,9 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -33,12 +36,15 @@ import probatio
 
 from .api.errors import LupusecAuthError, LupusecConnectionError, LupusecError
 from .const import (
+    CONF_CONTROLS,
     CONF_INSTANCE,
+    DEFAULT_CONTROLS,
     DEFAULT_INSTANCE,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_USERNAME,
     DOMAIN,
     MAX_SCAN_INTERVAL,
+    Control,
 )
 from .coordinator import create_client
 
@@ -81,7 +87,17 @@ _OPTIONS_SCHEMA = probatio.Schema(
                 )
             ),
             probatio.Coerce(int),
-        )
+        ),
+        probatio.Required(
+            CONF_CONTROLS, default=[str(control) for control in DEFAULT_CONTROLS]
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=[str(control) for control in Control],
+                multiple=True,
+                mode=SelectSelectorMode.LIST,
+                translation_key="controls",
+            )
+        ),
     }
 )
 
@@ -206,7 +222,7 @@ class LupusecOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the poll interval."""
+        """Ask for the poll interval and the controls."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
         return self.async_show_form(

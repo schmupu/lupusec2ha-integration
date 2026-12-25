@@ -59,10 +59,12 @@
     "step": {
       "init": {
         "data": {
-          "scan_interval": "Abfrageintervall"
+          "scan_interval": "Abfrageintervall",
+          "controls": "Freigegebene Steuerungen"
         },
         "data_description": {
-          "scan_interval": "Pause zwischen zwei Statusabfragen."
+          "scan_interval": "Pause zwischen zwei Statusabfragen.",
+          "controls": "Was nicht freigegeben ist, wird nur als Sensor angezeigt. Zum Steuern braucht der Benutzer der Zentrale Schreibrecht."
         }
       }
     }
@@ -229,6 +231,23 @@
     },
     "update_failed": {
       "message": "Lesen von der Zentrale fehlgeschlagen: {error}"
+    },
+    "device_missing": {
+      "message": "Die Zentrale meldet dieses Gerät nicht mehr."
+    },
+    "command_failed": {
+      "message": "{name} konnte nicht gesteuert werden: {error}"
+    },
+    "command_refused": {
+      "message": "Die Zentrale lehnt es ab, {name} zu steuern. Ihr Benutzer braucht Schreibrecht."
+    }
+  },
+  "selector": {
+    "controls": {
+      "options": {
+        "switch": "Schalter",
+        "light": "Licht"
+      }
     }
   }
 }

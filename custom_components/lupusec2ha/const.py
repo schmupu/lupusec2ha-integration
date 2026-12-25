@@ -1,5 +1,6 @@
 """Constants of the lupusec2ha integration."""
 
+from enum import StrEnum
 from typing import Final
 
 DOMAIN: Final = "lupusec2ha"
@@ -11,3 +12,15 @@ DEFAULT_INSTANCE: Final = "lupusec"
 DEFAULT_USERNAME: Final = "admin"
 DEFAULT_SCAN_INTERVAL: Final = 1
 MAX_SCAN_INTERVAL: Final = 60
+
+CONF_CONTROLS: Final = "controls"
+
+
+class Control(StrEnum):
+    """What the user can allow to be controlled."""
+
+    SWITCH = "switch"
+    LIGHT = "light"
+
+
+DEFAULT_CONTROLS: Final = (Control.SWITCH, Control.LIGHT)

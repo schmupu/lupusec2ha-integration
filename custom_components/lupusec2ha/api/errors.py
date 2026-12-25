@@ -15,3 +15,7 @@ class LupusecAuthError(LupusecError):
 
 class LupusecResponseError(LupusecError):
     """The panel answered with something unusable."""
+
+
+class LupusecCommandError(LupusecError):
+    """A command was not sent."""

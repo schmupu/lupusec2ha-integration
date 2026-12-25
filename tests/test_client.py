@@ -11,8 +11,10 @@ from aiohttp import web
 import pytest
 
 from custom_components.lupusec2ha.api.client import LupusecClient
+from custom_components.lupusec2ha.api.commands import Request
 from custom_components.lupusec2ha.api.errors import (
     LupusecAuthError,
+    LupusecCommandError,
     LupusecConnectionError,
     LupusecError,
     LupusecResponseError,
@@ -308,3 +310,71 @@ async def test_errors_hold_no_secrets(
     # The second is the start of the Basic Auth header.
     for secret in (panel.password, "dGVzdC11c2Vy", "fake-token", "invented"):
         assert secret not in log
+
+
+EXECUTE = "/action/haExecutePost"
+SWITCH_ON = Request(EXECUTE, {"exec": "a=1&z=3&sw=on&pd="})
+
+
+async def test_command_runs_next_to_a_read(
+    client: LupusecClient, panel: FakePanel
+) -> None:
+    await client.async_get_panel()
+    panel.delays[EXECUTE] = 0.2
+    command = asyncio.create_task(client.async_command(SWITCH_ON, 10))
+    await asyncio.sleep(0.05)
+    await client.async_get_rows()
+    assert not command.done()
+    await command
+
+    assert panel.paths().count(TOKEN) == 1
+
+
+async def test_command_connections_are_limited(
+    client: LupusecClient, panel: FakePanel
+) -> None:
+    panel.delays[EXECUTE] = 0.1
+    await asyncio.gather(*(client.async_command(SWITCH_ON, 10) for _ in range(6)))
+
+    assert panel.peak == 4
+
+
+async def test_command_that_waited_too_long(
+    client: LupusecClient, panel: FakePanel
+) -> None:
+    panel.delays[EXECUTE] = 0.2
+    running = [asyncio.create_task(client.async_command(SWITCH_ON, 1)) for _ in "1234"]
+    await asyncio.sleep(0.05)
+    for wait in (0.05, 0):
+        with pytest.raises(LupusecCommandError):
+            await client.async_command(SWITCH_ON, wait)
+    await asyncio.gather(*running)
+
+    assert panel.paths().count(EXECUTE) == 4
+
+
+async def test_command_is_repeated_once_after_a_lost_connection(
+    client: LupusecClient, panel: FakePanel
+) -> None:
+    panel.drops[EXECUTE] = 1
+    await client.async_command(SWITCH_ON, 1)
+    assert panel.paths().count(EXECUTE) == 2
+
+    panel.drops[EXECUTE] = 2
+    with pytest.raises(LupusecConnectionError):
+        await client.async_command(SWITCH_ON, 1)
+
+
+async def test_command_refused_and_failed(
+    client: LupusecClient, panel: FakePanel
+) -> None:
+    panel.unauthorized = 1
+    await client.async_command(SWITCH_ON, 1)
+    assert panel.paths() == [TOKEN, EXECUTE, TOKEN, EXECUTE]
+
+    panel.read_only = True
+    with pytest.raises(LupusecAuthError):
+        await client.async_command(SWITCH_ON, 1)
+    panel.outage = Outage.ERROR
+    with pytest.raises(LupusecResponseError):
+        await client.async_command(SWITCH_ON, 1)

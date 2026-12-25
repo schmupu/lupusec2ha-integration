@@ -59,10 +59,12 @@
     "step": {
       "init": {
         "data": {
-          "scan_interval": "Poll interval"
+          "scan_interval": "Poll interval",
+          "controls": "Allowed controls"
         },
         "data_description": {
-          "scan_interval": "Pause between two status requests."
+          "scan_interval": "Pause between two status requests.",
+          "controls": "Controls that are not allowed become read-only sensors. They need a panel user with write access."
         }
       }
     }
@@ -229,6 +231,23 @@
     },
     "update_failed": {
       "message": "Reading from the panel failed: {error}"
+    },
+    "device_missing": {
+      "message": "The panel no longer reports this device."
+    },
+    "command_failed": {
+      "message": "Controlling {name} failed: {error}"
+    },
+    "command_refused": {
+      "message": "The panel refuses to control {name}. Its user needs write access."
+    }
+  },
+  "selector": {
+    "controls": {
+      "options": {
+        "switch": "Switches",
+        "light": "Lights"
+      }
     }
   }
 }

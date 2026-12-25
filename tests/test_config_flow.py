@@ -209,11 +209,11 @@ async def test_options(
             flow["flow_id"], {"scan_interval": 0}
         )
     await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"scan_interval": 10.0}
+        flow["flow_id"], {"scan_interval": 10.0, "controls": ["light"]}
     )
     await hass.async_block_till_done()
 
-    assert config_entry.options == {"scan_interval": 10}
+    assert config_entry.options == {"scan_interval": 10, "controls": ["light"]}
     assert config_entry.runtime_data is not before
     assert config_entry.runtime_data.update_interval.total_seconds() == 10
 
