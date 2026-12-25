@@ -1,8 +1,9 @@
 """Config flow of the lupusec2ha integration."""
 
-from collections.abc import Mapping
+import asyncio
+from collections.abc import Callable, Coroutine, Mapping
 import logging
-from typing import Any, override
+from typing import Any, Final, override
 
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -19,7 +20,7 @@ from homeassistant.const import (
     CONF_SSL,
     CONF_USERNAME,
 )
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
     NumberSelector,
@@ -47,6 +48,16 @@ from .const import (
     Control,
 )
 from .coordinator import create_client
+from .migration import (
+    MigrationError,
+    Plan,
+    Result,
+    async_addon_entry,
+    async_has_moved,
+    async_plan,
+    async_to_integration,
+    async_to_mqtt,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,6 +83,11 @@ _REAUTH_SCHEMA = probatio.Schema(
         probatio.Required(CONF_PASSWORD): _PASSWORD,
     }
 )
+_CONFIRM_SCHEMA = probatio.Schema(
+    {probatio.Required("confirm", default=False): cv.boolean}
+)
+_SHOWN: Final = 20
+"""Longest list in a dialog; the log has all of it."""
 _OPTIONS_SCHEMA = probatio.Schema(
     {
         probatio.Required(
@@ -217,20 +233,111 @@ class LupusecConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class LupusecOptionsFlow(OptionsFlowWithReload):
-    """Change the options."""
+    """Change the options, or move the entities of the add-on."""
 
     async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Offer the move only to those who have something to move."""
+        if await async_has_moved(self.hass, self.config_entry):
+            return self.async_show_menu(
+                step_id="init", menu_options=["settings", "to_mqtt"]
+            )
+        if async_addon_entry(self.hass, self.config_entry):
+            return self.async_show_menu(
+                step_id="init", menu_options=["settings", "to_integration"]
+            )
+        return await self.async_step_settings()
+
+    async def async_step_to_integration(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show what would happen, then take the entities over from the add-on."""
+        errors: dict[str, str] = {}
+        try:
+            plan = await async_plan(self.hass, self.config_entry)
+            if user_input is not None:
+                if plan.obstacle:
+                    errors["base"] = plan.obstacle
+                elif not user_input["confirm"]:
+                    errors["confirm"] = "not_confirmed"
+                else:
+                    return await self._async_move(async_to_integration, "moved")
+        except MigrationError as err:
+            return self.async_abort(reason=err.reason)
+        return self.async_show_form(
+            step_id="to_integration",
+            data_schema=_CONFIRM_SCHEMA,
+            description_placeholders=_report(plan),
+            errors=errors,
+        )
+
+    async def async_step_to_mqtt(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Give the entities back to the add-on."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input["confirm"]:
+                try:
+                    return await self._async_move(async_to_mqtt, "moved_back")
+                except MigrationError as err:
+                    return self.async_abort(reason=err.reason)
+            errors["confirm"] = "not_confirmed"
+        return self.async_show_form(
+            step_id="to_mqtt", data_schema=_CONFIRM_SCHEMA, errors=errors
+        )
+
+    async def _async_move(
+        self,
+        move: Callable[[HomeAssistant, ConfigEntry], Coroutine[Any, Any, Result]],
+        reason: str,
+    ) -> ConfigFlowResult:
+        # Closing the browser must not stop it halfway.
+        result = await asyncio.shield(
+            self.hass.async_create_task(move(self.hass, self.config_entry))
+        )
+        return self.async_abort(
+            reason=reason,
+            description_placeholders={
+                "entities": str(result.entities),
+                "devices": str(result.devices),
+                "differences": _listed(result.differences),
+            },
+        )
+
+    async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Ask for the poll interval and the controls."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
         return self.async_show_form(
-            step_id="init",
+            step_id="settings",
             data_schema=self.add_suggested_values_to_schema(
                 _OPTIONS_SCHEMA, self.config_entry.options
             ),
         )
+
+
+def _listed(items: list[str]) -> str:
+    """Return a Markdown list; a dash if there is nothing."""
+    lines = [f"- `{item}`" for item in items[:_SHOWN]]
+    if len(items) > _SHOWN:
+        lines.append(f"- … (+{len(items) - _SHOWN})")
+    return "\n".join(lines) or "–"  # noqa: RUF001
+
+
+def _report(plan: Plan) -> dict[str, str]:
+    return {
+        "entities": str(len(plan.entity_ids)),
+        "devices": str(len(plan.device_ids)),
+        "duplicates": str(plan.duplicates),
+        "without_match": _listed(plan.without_match),
+        "by_device_id": _listed(plan.by_device_id),
+        "risky": _listed(plan.risky),
+        "controls": ", ".join(sorted(plan.controls)) or "–",  # noqa: RUF001
+    }
 
 
 def _stripped(user_input: dict[str, Any]) -> dict[str, Any]:
