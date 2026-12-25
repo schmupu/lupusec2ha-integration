@@ -1,10 +1,10 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 bis 5 freigegeben. Schalter, Licht,
+Freigegeben am 24.12.2026. Status: Etappen 0 bis 6 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
 nicht testbar und bleibt ein offener Punkt. Umzug und Rückweg sind auf der VM an der echten
 Anlage gelungen. Alarm mit Code und Nuki (verriegeln, entriegeln, Tür öffnen) sind an der
-echten Anlage getestet. Die Freigabe von Etappe 6 steht aus.
+echten Anlage getestet. Als Nächstes wird der Umzug im produktiven HA vorbereitet.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -266,8 +266,8 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | freigegeben |
-| 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | in Arbeit |
-| 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |
+| 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | freigegeben |
+| 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | in Vorbereitung |
 
 Bis Etappe 7 bleibt das Add-on produktiv. Ein Teilumzug lohnt nicht, weil etwa Schloss,
 Batterie und Sabotage am selben Gerät hängen. Jede Etappe endet mit der Freigabe des
