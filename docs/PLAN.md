@@ -37,6 +37,7 @@ custom_components/lupusec2ha/
   control.py       Reihenfolge und Zusammenfassen der Befehle
   alarm_code.py    Alarm-Code prüfen und sperren
   migration.py     Umzug vom Add-on
+  homekit_ids.py   Nummern für Apple Home beim Umzug mitnehmen
   config_flow.py, entity.py, diagnostics.py, je Plattform eine Datei
   brand/, translations/ (de, en)
 tests/   docs/   hacs.json

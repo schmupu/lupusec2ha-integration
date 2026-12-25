@@ -41,3 +41,25 @@ def test_api_works_without_home_assistant() -> None:
     )
 
     subprocess.run([sys.executable, "-c", code], cwd=INTEGRATION, check=True)  # noqa: S603
+
+
+def test_platforms_load_without_deprecation_warnings() -> None:
+    """Home Assistant logs outdated entity names once, when the class is created."""
+    load = (
+        "import homeassistant.components.logger\n"
+        "from importlib import import_module\n"
+        "from custom_components.lupusec2ha import PLATFORMS\n"
+        "for name in PLATFORMS:\n"
+        "    import_module(f'custom_components.lupusec2ha.{name}')\n"
+        "print(len(PLATFORMS))\n"
+    )
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", load],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+    )
+    assert result.returncode == 0, result.stderr
+    assert int(result.stdout) > 0
+    assert "deprecated" not in result.stderr
