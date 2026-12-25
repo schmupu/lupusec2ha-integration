@@ -2,7 +2,7 @@
 
 Native Home Assistant integration (`lupusec2ha`) for Lupusec alarm systems (XT1 Plus, XT2, XT2 Plus, XT3). It talks to the panel directly: no MQTT broker, no add-on. Installable via HACS.
 
-**Status:** pre-release, not ready for everyday use yet. Reading and controlling work on a real panel; what has not been tested there is listed under [Supported devices](#supported-devices). Until version 1.0, use the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha).
+**Status:** version 0.9 is the last step before 1.0. Reading and controlling work on a real panel; what has not been tested there is listed under [Supported devices](#supported-devices). It still has to prove itself in everyday use; until version 1.0 the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha) is the safer choice. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Features
 

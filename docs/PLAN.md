@@ -249,8 +249,8 @@ Rückweg. Ein Skript bei gestopptem HA entfällt.
   nichts um.
 - Die Tests nutzen den HomeKit-Code von HA. Ändert HA ihn, schlägt die CI an.
 
-Erprobt mit einer echten Bridge ohne iPhone: 43 Geräte, keine geänderte Nummer. Offen ist die
-Probe mit einem iPhone auf der VM.
+Erprobt mit einer echten Bridge ohne iPhone (43 Geräte, keine geänderte Nummer) und auf der VM
+mit einem iPhone: Räume und Szene blieben bei Umzug und Rückweg erhalten.
 
 ### Danach
 
@@ -290,6 +290,9 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | freigegeben |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | freigegeben |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | in Vorbereitung |
+
+Etappe 7 beginnt mit Version 0.9.0 für den Umzug im produktiven HA. Version 1.0.0 folgt, wenn
+er gelungen ist und einige Tage alles läuft.
 
 Bis Etappe 7 bleibt das Add-on produktiv. Ein Teilumzug lohnt nicht, weil etwa Schloss,
 Batterie und Sabotage am selben Gerät hängen. Jede Etappe endet mit der Freigabe des
