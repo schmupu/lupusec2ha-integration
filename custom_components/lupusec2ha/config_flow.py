@@ -53,8 +53,8 @@ from .const import (
     Control,
 )
 from .coordinator import create_client
+from .errors import MigrationError
 from .migration import (
-    MigrationError,
     Plan,
     Result,
     async_addon_entry,
@@ -317,6 +317,7 @@ class LupusecOptionsFlow(OptionsFlowWithReload):
             description_placeholders={
                 "entities": str(result.entities),
                 "devices": str(result.devices),
+                "homekit": str(result.homekit),
                 "differences": _listed(result.differences),
             },
         )
@@ -429,6 +430,7 @@ def _report(plan: Plan) -> dict[str, str]:
         "entities": str(len(plan.entity_ids)),
         "devices": str(len(plan.device_ids)),
         "duplicates": str(plan.duplicates),
+        "homekit": str(plan.homekit),
         "without_match": _listed(plan.without_match),
         "by_device_id": _listed(plan.by_device_id),
         "risky": _listed(plan.risky),

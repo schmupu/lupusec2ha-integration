@@ -4,5 +4,13 @@ pytest-homeassistant-custom-component==0.13.375
 paho-mqtt==2.1.0
 # Pinned by Home Assistant; newer releases break the plugin's bluetooth fixtures.
 habluetooth==7.1.2
+# Needed by Home Assistant's HomeKit integration; the move is tested against it.
+HAP-python==5.0.0
+PyQRCode==1.2.1
+PyTurboJPEG==1.8.3
+base36==0.1.1
+fnv-hash-fast==2.0.3
+ha-ffmpeg==3.2.2
+homekit-audio-proxy==1.2.1
 ruff==0.17.8
 mypy==2.5.0

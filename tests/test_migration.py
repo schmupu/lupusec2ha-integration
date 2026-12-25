@@ -24,7 +24,7 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.lupusec2ha import migration
 from custom_components.lupusec2ha.alarm_code import hash_code
 from custom_components.lupusec2ha.const import DOMAIN, Control
-from custom_components.lupusec2ha.migration import MigrationError
+from custom_components.lupusec2ha.errors import MigrationError
 
 from .fake_panel import FakePanel
 from .feasibility.fake_addon import DISCOVERY, Broker

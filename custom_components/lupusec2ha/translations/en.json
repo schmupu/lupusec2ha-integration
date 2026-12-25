@@ -58,7 +58,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "lupusec2ha",
+        "title": "Lupusec Alarm System",
         "menu_options": {
           "settings": "Settings",
           "to_integration": "Move from the add-on",
@@ -91,7 +91,7 @@
       },
       "to_integration": {
         "title": "Move from the add-on",
-        "description": "Nothing has been changed yet. This would move **{entities} entities** on **{devices} devices** from the add-on (MQTT) to this integration. Entity ids, history, areas, labels and names stay. {duplicates} entities this integration created a second time are removed.\n\n**Before you start**\n1. Make a full backup.\n2. Stop the add-on; switch off its start on boot and its watchdog.\n3. Switch off automations around the alarm and locks, and HomeKit bridges.\n\n**Enabled automations around the alarm and locks**\n{risky}\n\n**Automations and scripts that use device ids** (better change them to entity ids first)\n{by_device_id}\n\n**Entities this integration does not offer** (they stay unavailable after the move)\n{without_match}\n\n**Controls that differ from the add-on:** {controls}",
+        "description": "Nothing has been changed yet. This would move **{entities} entities** on **{devices} devices** from the add-on (MQTT) to this integration. Entity ids, history, areas, labels and names stay. {duplicates} entities this integration created a second time are removed. **{homekit} accessories in Apple Home** keep their rooms and scenes; their HomeKit bridge is stopped for a moment.\n\n**Before you start**\n1. Make a full backup.\n2. Stop the add-on; switch off its start on boot and its watchdog.\n3. Switch off automations around the alarm and locks.\n\n**Enabled automations around the alarm and locks**\n{risky}\n\n**Automations and scripts that use device ids** (better change them to entity ids first)\n{by_device_id}\n\n**Entities this integration does not offer** (they stay unavailable after the move)\n{without_match}\n\n**Controls that differ from the add-on:** {controls}",
         "data": {
           "confirm": "I have a backup, and the add-on is stopped"
         }
@@ -112,14 +112,17 @@
       "alarm_code_missing": "The add-on asks for an alarm code, but none is set here. Set one in the settings of this integration first."
     },
     "abort": {
-      "moved": "Moved {entities} entities on {devices} devices.\n\n**Changed settings**\n{differences}\n\nTo undo this, open the options again.",
-      "moved_back": "Gave back {entities} entities on {devices} devices. This integration is now disabled. Start the add-on.\n\n**Changed settings**\n{differences}",
+      "moved": "Moved {entities} entities on {devices} devices. {homekit} accessories in Apple Home were taken along.\n\n**Changed settings**\n{differences}\n\nTo undo this, open the options again.",
+      "moved_back": "Gave back {entities} entities on {devices} devices. {homekit} accessories in Apple Home were taken along. This integration is now disabled. Start the add-on.\n\n**Changed settings**\n{differences}",
       "nothing_to_move": "There is nothing to move.",
       "mqtt_not_loaded": "The MQTT integration is not running.",
       "not_loaded": "This integration is not connected to the panel.",
       "not_released": "Home Assistant did not release the entities. Nothing was moved.",
       "already_moved": "The entities have already been moved.",
-      "addon_running": "The add-on is running and has created entities again. Stop it first."
+      "addon_running": "The add-on is running and has created entities again. Stop it first.",
+      "homekit_unknown": "This version of Home Assistant stores the numbers for Apple Home in an unexpected way. Nothing was moved.",
+      "homekit_not_stopped": "The HomeKit bridge could not be stopped. Nothing was moved.",
+      "homekit_not_saved": "The numbers for Apple Home could not be saved. Nothing was moved."
     }
   },
   "entity": {
@@ -322,7 +325,7 @@
       "message": "Too many wrong alarm codes. Try again in {seconds} seconds."
     },
     "alarm_not_confirmed": {
-      "message": "The panel did not confirm the new alarm mode. Check its state."
+      "message": "The panel did not take on the new alarm mode. Is a window or door still open?"
     }
   },
   "selector": {

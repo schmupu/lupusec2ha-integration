@@ -5,3 +5,4 @@ homeassistant==2026.12.3
 sqlalchemy==2.1.9
 habluetooth==7.2.1
 aiohasupervisor==0.11.0
+HAP-python==5.2.0

@@ -1,10 +1,10 @@
 # Plan: native Integration `lupusec2ha`
 
-Freigegeben am 24.12.2026. Status: Etappen 0 bis 5 freigegeben. Schalter, Licht,
+Freigegeben am 24.12.2026. Status: Etappen 0 bis 6 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
 nicht testbar und bleibt ein offener Punkt. Umzug und Rückweg sind auf der VM an der echten
-Anlage gelungen. Etappe 6 (Alarm, dann Nuki) ist programmiert und an der Fake-Zentrale
-getestet. Der Test an der echten Anlage steht aus.
+Anlage gelungen. Alarm mit Code und Nuki (verriegeln, entriegeln, Tür öffnen) sind an der
+echten Anlage getestet. Als Nächstes wird der Umzug im produktiven HA vorbereitet.
 
 Ziel ist eine Home-Assistant-Integration (Python, `custom_component`, Verteilung über
 HACS), die direkt mit der Lupusec-Zentrale spricht und das Add-on `lupusec2ha` ablöst.
@@ -25,6 +25,7 @@ Grundlage: Add-on 0.5.3 (Commit `6f126b9`) und der Quellcode von Home Assistant
 | Gleiche `unique_id` wie das Add-on | Voraussetzung für den Umzug |
 | Alarmzustand erst nach Meldung der Zentrale | Das Add-on zeigt `disarmed` schon vor der Antwort. Automationen könnten dadurch ein Schloss öffnen, obwohl das Unscharfschalten scheitert |
 | `lock` und `alarm` nur nach Freigabe | sicherheitskritisch |
+| Anzeigename „Lupusec Alarm System“, Domain bleibt `lupusec2ha` | verständlicher in HA und HACS; die Domain zu ändern bräche den Umzug |
 | Alarm-Code nur als gesalzener Hash | der Code ist nirgends im Klartext gespeichert |
 
 ## 2. Architektur
@@ -115,13 +116,16 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
 - Angezeigt wird nur, was die Zentrale meldet. Erwartungswerte wirken baulich nicht auf die
   Zentrale selbst.
 - **Bestätigung:** Der Dienst endet erst, wenn die Zentrale den Modus meldet. Bleibt das 10 s
-  aus, meldet HA einen Fehler. Ein Skript „unscharf, dann Tür öffnen“ bricht dort also ab. Ob
-  eine Austrittsverzögerung diese Meldung verzögert, ist an der echten Anlage zu prüfen.
+  aus, meldet HA einen Fehler. Ein Skript „unscharf, dann Tür öffnen“ bricht dort also ab.
+  An der echten Anlage kam jede Bestätigung in unter 0,7 s. Bei offenem
+  Fenster lehnte die Zentrale „abwesend“ und den eigenen Modus ab, HA meldete den Fehler.
 - Alle Befehle werden der Reihe nach gesendet, keiner wird übersprungen.
 - **Code:** freiwillig, gilt dann für jede Änderung. Gespeichert wird nur ein gesalzener
   Hash (scrypt), neben dem Passwort und nicht in den Optionen, die Werkzeuge auslesen können.
   Fünf falsche Codes sperren beide Bereiche für 5 Minuten, auch für den richtigen Code. Ein
   fehlender Code zählt nicht. Ein Neustart hebt die Sperre auf.
+- HA selbst zeichnet Aktionsaufrufe samt Code auf, sichtbar für Administratoren. Das gilt für
+  jede Alarmanlage in HA und lässt sich von der Integration nicht verhindern.
 
 ### Nuki-Schloss (Etappe 6)
 
@@ -171,15 +175,17 @@ Erhalten bleiben sollen Entity-IDs, Verlauf, Bereiche, Labels, eigene Namen und 
    danach als `disarmed`, kann eine Automation ein Schloss öffnen. Solche Automationen
    müssen aus sein. Zusätzlich setzt die Integration vorher den Zustand `unavailable`.
 2. **Apple Home.** HomeKit bildet die Kennung aus Plattform und `unique_id`. Durch den
-   Wechsel der Plattform verlieren Geräte in einer Bridge Raum und Szenen. Zubehör im
-   Accessory-Modus ist nicht betroffen.
+   Wechsel der Plattform verlören Geräte in einer Bridge Raum und Szenen. Die Integration
+   nimmt die Nummern deshalb mit, siehe „Apple Home“. Zubehör im Accessory-Modus ist nicht
+   betroffen.
 3. **Automationen mit Geräte-ID** vorab auf Entity-IDs umstellen.
 
 ### Vorbereitung
 
 1. Vollbackup, dann Probelauf, der nur einen Bericht erzeugt.
 2. Automationen mit Geräte-ID umstellen.
-3. Schloss-Automationen, Alarm-Benachrichtigungen und HomeKit-Bridges ausschalten.
+3. Schloss-Automationen, Alarm-Benachrichtigungen ausschalten. Betroffene
+   HomeKit-Bridges stoppt und startet die Integration selbst.
 4. Add-on stoppen, Autostart und Watchdog aus.
 
 ### Bedienung
@@ -228,10 +234,27 @@ Die Anzeigenamen ohne eigenen Namen wechseln beim Umzug in die Sprache von HA (a
 
 Alarm, Schloss und Tür-Öffner ziehen mit um, wenn sie freigegeben sind.
 
-### Offene Entscheidung (vor Etappe 7)
+### Apple Home
 
-Apple Home: Geräte neu zuordnen oder die Kennungen per Skript bei gestopptem HA
-übertragen. Das Skript ändert interne HA-Dateien und wird vorher auf der VM erprobt.
+Entschieden: Die Integration nimmt die Nummern mit (`homekit_ids.py`), beim Umzug und beim
+Rückweg. Ein Skript bei gestopptem HA entfällt.
+
+- Jede Nummer steht zuerst unter altem und neuem Namen in der Datei der Bridge. Der alte
+  Name entfällt erst, wenn die Entität umgezogen ist. So stimmt sie auch nach einem Absturz.
+- Eine laufende Bridge würde die Datei überschreiben. Die Integration stoppt deshalb die
+  betroffenen Bridges und startet sie nach dem Umzug wieder. Andere laufen weiter.
+- Kennt sie den Aufbau der Datei nicht oder lässt sich die Bridge nicht stoppen, zieht sie
+  nichts um.
+- Die Tests nutzen den HomeKit-Code von HA. Ändert HA ihn, schlägt die CI an.
+
+Erprobt mit einer echten Bridge ohne iPhone: 43 Geräte, keine geänderte Nummer. Offen ist die
+Probe mit einem iPhone auf der VM.
+
+### Danach
+
+Der Umzug wird nur einmal gebraucht. Vorschlag: `migration.py`, `homekit_ids.py` und die
+Menüpunkte entfallen in einer späteren Version, sobald der Umzug im produktiven HA gelungen
+ist und der Rückweg nicht mehr gebraucht wird.
 
 ## 5. Tests
 
@@ -263,8 +286,8 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
 | 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | freigegeben |
-| 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | in Arbeit |
-| 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | offen |
+| 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | freigegeben |
+| 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | in Vorbereitung |
 
 Bis Etappe 7 bleibt das Add-on produktiv. Ein Teilumzug lohnt nicht, weil etwa Schloss,
 Batterie und Sabotage am selben Gerät hängen. Jede Etappe endet mit der Freigabe des
