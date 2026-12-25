@@ -20,7 +20,6 @@ from homeassistant.config_entries import (
     ConfigEntryState,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.storage import Store
@@ -40,6 +39,8 @@ from . import (
 from .const import CONF_ALARM_CODE, CONF_INSTANCE, DOMAIN
 from .coordinator import LupusecConfigEntry
 from .entity import node_id
+from .errors import MigrationError
+from .homekit_ids import Accessory, async_find_bridges, async_kept
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,15 +81,6 @@ _KEPT: Final = (
 _RISKY: Final = ("alarm_control_panel", "lock")
 
 
-class MigrationError(HomeAssistantError):
-    """The move is not possible or was undone. ``reason`` is a translation key."""
-
-    def __init__(self, reason: str) -> None:
-        """Initialize."""
-        super().__init__(reason)
-        self.reason = reason
-
-
 @dataclass(slots=True)
 class Plan:
     """What a move would do. Making one changes nothing."""
@@ -113,6 +105,8 @@ class Plan:
     """Automations and scripts that use a device id."""
     risky: list[str] = field(default_factory=list)
     """Enabled automations around the alarm or a lock."""
+    homekit: int = 0
+    """Accessories in Apple Home whose numbers are carried over."""
 
     @property
     def obstacle(self) -> str | None:
@@ -130,6 +124,7 @@ class Result:
 
     entities: int
     devices: int
+    homekit: int
     differences: list[str]
 
 
@@ -247,7 +242,17 @@ async def async_plan(hass: HomeAssistant, entry: LupusecConfigEntry) -> Plan:
         for entity in _entities(hass, entry.entry_id, own)
     )
     _find_users(hass, plan)
+    plan.homekit = sum(
+        (await async_find_bridges(hass, MQTT, _accessories(entities))).values()
+    )
     return plan
+
+
+def _accessories(entities: Iterable[er.RegistryEntry]) -> list[Accessory]:
+    return [
+        Accessory(entity.domain, entity.unique_id, entity.entity_id)
+        for entity in entities
+    ]
 
 
 def _compare(
@@ -514,11 +519,23 @@ async def async_to_integration(
     if plan.obstacle:
         raise MigrationError(plan.obstacle)
     registry = er.async_get(hass)
-    keys = [
-        (entity.domain, entity.unique_id)
+    entities = [
+        entity
         for entity_id in plan.entity_ids
         if (entity := registry.async_get(entity_id))
     ]
+    async with async_kept(hass, MQTT, DOMAIN, _accessories(entities)) as homekit:
+        return await _take_over(hass, entry, plan, entities, homekit)
+
+
+async def _take_over(
+    hass: HomeAssistant,
+    entry: LupusecConfigEntry,
+    plan: Plan,
+    entities: list[er.RegistryEntry],
+    homekit: int,
+) -> Result:
+    keys = [(entity.domain, entity.unique_id) for entity in entities]
     before = _snapshot(hass, MQTT, keys)
     # On the disk before anything changes, so that a crash does not lose it.
     store = _store(hass, entry.entry_id)
@@ -555,7 +572,7 @@ async def async_to_integration(
     _mark_unavailable(hass, plan.entity_ids)
     await hass.config_entries.async_setup(entry.entry_id)
     await _publish(hass, dict.fromkeys(sorted({*plan.topics, *plan.clear}), ""))
-    return _result(hass, DOMAIN, keys, plan.device_ids, before)
+    return _result(hass, DOMAIN, keys, plan.device_ids, homekit, before)
 
 
 async def async_to_mqtt(hass: HomeAssistant, entry: ConfigEntry) -> Result:
@@ -574,16 +591,29 @@ async def async_to_mqtt(hass: HomeAssistant, entry: ConfigEntry) -> Result:
 
     keys = [(domain, unique_id) for domain, unique_id in record["entities"]]
     now = _snapshot(hass, DOMAIN, keys)
+    registry = er.async_get(hass)
+    entities = [
+        entity
+        for domain, unique_id in keys
+        if (entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id))
+        and (entity := registry.async_get(entity_id))
+    ]
+    async with async_kept(hass, DOMAIN, MQTT, _accessories(entities)) as homekit:
+        await _give_back(hass, entry, record, [e.entity_id for e in entities])
+    await store.async_remove()
+    return _result(hass, MQTT, keys, record["device_ids"], homekit, now)
+
+
+async def _give_back(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    record: Mapping[str, Any],
+    entity_ids: list[str],
+) -> None:
     if entry.state is not ConfigEntryState.NOT_LOADED and (
         not await hass.config_entries.async_unload(entry.entry_id)
     ):
         raise MigrationError("not_released")
-    registry = er.async_get(hass)
-    entity_ids = [
-        entity_id
-        for domain, unique_id in keys
-        if (entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id))
-    ]
     _hand_over(
         hass,
         entity_ids,
@@ -599,16 +629,15 @@ async def async_to_mqtt(hass: HomeAssistant, entry: ConfigEntry) -> Result:
     )
     # Left over if the move was interrupted; a running add-on must not start with it.
     await _publish(hass, dict.fromkeys(record["topics"], ""))
-    await store.async_remove()
-    return _result(hass, MQTT, keys, record["device_ids"], now)
 
 
 @callback
-def _result(
+def _result(  # noqa: PLR0913, PLR0917
     hass: HomeAssistant,
     platform: str,
     keys: list[tuple[str, str]],
     device_ids: list[str],
+    homekit: int,
     before: Mapping[str, Any],
 ) -> Result:
     after = _snapshot(hass, platform, keys)
@@ -616,4 +645,4 @@ def _result(
     for difference in differences:
         _LOGGER.warning("Changed by the move: %s", difference)
     _LOGGER.info("Moved %s entities and %s devices", len(after), len(device_ids))
-    return Result(len(after), len(device_ids), differences)
+    return Result(len(after), len(device_ids), homekit, differences)

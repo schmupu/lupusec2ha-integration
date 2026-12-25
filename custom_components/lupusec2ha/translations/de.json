@@ -91,7 +91,7 @@
       },
       "to_integration": {
         "title": "Umzug vom Add-on",
-        "description": "Noch ist nichts geändert. Umziehen würden **{entities} Entitäten** auf **{devices} Geräten** vom Add-on (MQTT) zu dieser Integration. Entity-IDs, Verlauf, Bereiche, Labels und Namen bleiben erhalten. {duplicates} Entitäten, die diese Integration doppelt angelegt hat, werden entfernt.\n\n**Vorher**\n1. Vollständiges Backup anlegen.\n2. Add-on stoppen, seinen Autostart und Watchdog ausschalten.\n3. Automationen rund um Alarm und Schlösser sowie HomeKit-Bridges ausschalten.\n\n**Eingeschaltete Automationen rund um Alarm und Schlösser**\n{risky}\n\n**Automationen und Skripte mit Geräte-ID** (besser vorher auf Entity-IDs umstellen)\n{by_device_id}\n\n**Entitäten, die diese Integration nicht anbietet** (nach dem Umzug nicht verfügbar)\n{without_match}\n\n**Steuerungen, die vom Add-on abweichen:** {controls}",
+        "description": "Noch ist nichts geändert. Umziehen würden **{entities} Entitäten** auf **{devices} Geräten** vom Add-on (MQTT) zu dieser Integration. Entity-IDs, Verlauf, Bereiche, Labels und Namen bleiben erhalten. {duplicates} Entitäten, die diese Integration doppelt angelegt hat, werden entfernt. **{homekit} Geräte in Apple Home** behalten Räume und Szenen; ihre HomeKit-Bridge wird dafür kurz gestoppt.\n\n**Vorher**\n1. Vollständiges Backup anlegen.\n2. Add-on stoppen, seinen Autostart und Watchdog ausschalten.\n3. Automationen rund um Alarm und Schlösser ausschalten.\n\n**Eingeschaltete Automationen rund um Alarm und Schlösser**\n{risky}\n\n**Automationen und Skripte mit Geräte-ID** (besser vorher auf Entity-IDs umstellen)\n{by_device_id}\n\n**Entitäten, die diese Integration nicht anbietet** (nach dem Umzug nicht verfügbar)\n{without_match}\n\n**Steuerungen, die vom Add-on abweichen:** {controls}",
         "data": {
           "confirm": "Ich habe ein Backup, und das Add-on ist gestoppt"
         }
@@ -112,14 +112,17 @@
       "alarm_code_missing": "Das Add-on verlangt einen Alarm-Code, hier ist keiner gesetzt. Bitte zuerst in den Einstellungen dieser Integration einen setzen."
     },
     "abort": {
-      "moved": "{entities} Entitäten auf {devices} Geräten sind umgezogen.\n\n**Geänderte Einstellungen**\n{differences}\n\nZum Rückgängigmachen die Optionen erneut öffnen.",
-      "moved_back": "{entities} Entitäten auf {devices} Geräten sind zurückgegeben. Diese Integration ist jetzt deaktiviert. Starte nun das Add-on.\n\n**Geänderte Einstellungen**\n{differences}",
+      "moved": "{entities} Entitäten auf {devices} Geräten sind umgezogen. {homekit} Geräte in Apple Home wurden mitgenommen.\n\n**Geänderte Einstellungen**\n{differences}\n\nZum Rückgängigmachen die Optionen erneut öffnen.",
+      "moved_back": "{entities} Entitäten auf {devices} Geräten sind zurückgegeben. {homekit} Geräte in Apple Home wurden mitgenommen. Diese Integration ist jetzt deaktiviert. Starte nun das Add-on.\n\n**Geänderte Einstellungen**\n{differences}",
       "nothing_to_move": "Es gibt nichts umzuziehen.",
       "mqtt_not_loaded": "Die MQTT-Integration läuft nicht.",
       "not_loaded": "Diese Integration ist nicht mit der Zentrale verbunden.",
       "not_released": "Home Assistant hat die Entitäten nicht freigegeben. Es ist nichts umgezogen.",
       "already_moved": "Die Entitäten sind bereits umgezogen.",
-      "addon_running": "Das Add-on läuft und hat erneut Entitäten angelegt. Bitte zuerst stoppen."
+      "addon_running": "Das Add-on läuft und hat erneut Entitäten angelegt. Bitte zuerst stoppen.",
+      "homekit_unknown": "Diese Version von Home Assistant speichert die Kennungen für Apple Home anders als erwartet. Es ist nichts umgezogen.",
+      "homekit_not_stopped": "Die HomeKit-Bridge ließ sich nicht stoppen. Es ist nichts umgezogen.",
+      "homekit_not_saved": "Die Kennungen für Apple Home ließen sich nicht speichern. Es ist nichts umgezogen."
     }
   },
   "entity": {

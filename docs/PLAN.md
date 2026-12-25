@@ -174,15 +174,17 @@ Erhalten bleiben sollen Entity-IDs, Verlauf, Bereiche, Labels, eigene Namen und 
    danach als `disarmed`, kann eine Automation ein Schloss öffnen. Solche Automationen
    müssen aus sein. Zusätzlich setzt die Integration vorher den Zustand `unavailable`.
 2. **Apple Home.** HomeKit bildet die Kennung aus Plattform und `unique_id`. Durch den
-   Wechsel der Plattform verlieren Geräte in einer Bridge Raum und Szenen. Zubehör im
-   Accessory-Modus ist nicht betroffen.
+   Wechsel der Plattform verlören Geräte in einer Bridge Raum und Szenen. Die Integration
+   nimmt die Nummern deshalb mit, siehe „Apple Home“. Zubehör im Accessory-Modus ist nicht
+   betroffen.
 3. **Automationen mit Geräte-ID** vorab auf Entity-IDs umstellen.
 
 ### Vorbereitung
 
 1. Vollbackup, dann Probelauf, der nur einen Bericht erzeugt.
 2. Automationen mit Geräte-ID umstellen.
-3. Schloss-Automationen, Alarm-Benachrichtigungen und HomeKit-Bridges ausschalten.
+3. Schloss-Automationen, Alarm-Benachrichtigungen ausschalten. Betroffene
+   HomeKit-Bridges stoppt und startet die Integration selbst.
 4. Add-on stoppen, Autostart und Watchdog aus.
 
 ### Bedienung
@@ -231,10 +233,21 @@ Die Anzeigenamen ohne eigenen Namen wechseln beim Umzug in die Sprache von HA (a
 
 Alarm, Schloss und Tür-Öffner ziehen mit um, wenn sie freigegeben sind.
 
-### Offene Entscheidung (vor Etappe 7)
+### Apple Home
 
-Apple Home: Geräte neu zuordnen oder die Kennungen per Skript bei gestopptem HA
-übertragen. Das Skript ändert interne HA-Dateien und wird vorher auf der VM erprobt.
+Entschieden: Die Integration nimmt die Nummern mit (`homekit_ids.py`), beim Umzug und beim
+Rückweg. Ein Skript bei gestopptem HA entfällt.
+
+- Jede Nummer steht zuerst unter altem und neuem Namen in der Datei der Bridge. Der alte
+  Name entfällt erst, wenn die Entität umgezogen ist. So stimmt sie auch nach einem Absturz.
+- Eine laufende Bridge würde die Datei überschreiben. Die Integration stoppt deshalb die
+  betroffenen Bridges und startet sie nach dem Umzug wieder. Andere laufen weiter.
+- Kennt sie den Aufbau der Datei nicht oder lässt sich die Bridge nicht stoppen, zieht sie
+  nichts um.
+- Die Tests nutzen den HomeKit-Code von HA. Ändert HA ihn, schlägt die CI an.
+
+Erprobt mit einer echten Bridge ohne iPhone: 43 Geräte, keine geänderte Nummer. Offen ist die
+Probe mit einem iPhone auf der VM.
 
 ## 5. Tests
 

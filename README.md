@@ -30,7 +30,8 @@ would exist twice. Until version 1.0, use the add-on:
 <https://github.com/schmupu/lupusec2ha>
 
 The options can move the add-on's entities to the integration, with their ids, history and
-settings, and back again. Enable the same controls as in the add-on first. Deleting the
+settings, and back again. Accessories in Apple Home keep their numbers, and so their rooms
+and scenes; their HomeKit bridge is stopped for a moment. Enable the same controls as in the add-on first. Deleting the
 integration after the move deletes the entities as well; move them back first.
 
 ## Development
