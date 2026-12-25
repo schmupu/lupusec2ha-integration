@@ -22,6 +22,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util.ssl import SSLCipherList
 
 from .alarm_code import CodeGuard
 from .api.client import LupusecClient
@@ -61,8 +62,14 @@ type LupusecConfigEntry = ConfigEntry[LupusecCoordinator]
 def create_client(hass: HomeAssistant, data: Mapping[str, Any]) -> LupusecClient:
     """Client for the connection data of a config entry."""
     return LupusecClient(
-        # The panel's certificate is self-signed.
-        async_create_clientsession(hass, verify_ssl=False, cookie_jar=DummyCookieJar()),
+        # The panel's certificate is self-signed, and with Python's defaults its TLS
+        # may be too old: they leave out ciphers the add-on still accepts.
+        async_create_clientsession(
+            hass,
+            verify_ssl=False,
+            ssl_cipher=SSLCipherList.INSECURE,
+            cookie_jar=DummyCookieJar(),
+        ),
         data[CONF_HOST],
         data[CONF_PORT],
         data[CONF_USERNAME],

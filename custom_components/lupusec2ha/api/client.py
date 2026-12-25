@@ -294,7 +294,13 @@ class LupusecClient:
 def _connection_error(path: str, err: Exception) -> LupusecConnectionError:
     if isinstance(err, TimeoutError):
         return LupusecConnectionError(f"Timeout for {path}")
-    return LupusecConnectionError(f"{path} failed: {type(err).__name__}")
+    message = f"{path} failed: {type(err).__name__}"
+    # The address stays out: it is part of aiohttp's own text.
+    if isinstance(err, aiohttp.ClientConnectorError):
+        cause = err.os_error
+        reason = getattr(cause, "reason", None) or type(cause).__name__
+        message += f" ({reason})"
+    return LupusecConnectionError(message)
 
 
 def _decode(path: str, status: int, text: str) -> dict[str, Any]:

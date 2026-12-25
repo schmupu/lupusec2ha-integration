@@ -63,7 +63,7 @@ Both are off until you allow them in the options. If you do, do not expose these
 
 ## Moving from the add-on
 
-The options can move the add-on's entities to the integration, and back again. Entity ids, history, areas, labels and names stay. Accessories in Apple Home keep their numbers, and so should keep their rooms and scenes. This has not been tested with an iPhone yet.
+The options can move the add-on's entities to the integration, and back again. Entity ids, history, areas, labels and names stay. Accessories in Apple Home keep their rooms and scenes.
 
 1. Make a full backup.
 2. Allow the same controls as in the add-on.

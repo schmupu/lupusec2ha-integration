@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 import json
 import re
+from ssl import SSLContext
 import time
 from types import TracebackType
 from typing import Any, Self
@@ -169,12 +170,14 @@ class FakePanel:
         *,
         clock: Callable[[], float] = time.monotonic,
         token_ttl: float = 60.0,
+        tls: SSLContext | None = None,
     ) -> None:
         """Initialize a healthy panel with the default devices."""
         self.username = username
         self.password = password
         self.clock = clock
         self.token_ttl = token_ttl
+        self._tls = tls
 
         self.sensors = default_sensors()
         self.power_switches = default_power_switches()
@@ -221,7 +224,7 @@ class FakePanel:
             app, shutdown_timeout=0.1, handler_cancellation=True
         )
         await self._runner.setup()
-        site = web.TCPSite(self._runner, "127.0.0.1", 0)
+        site = web.TCPSite(self._runner, "127.0.0.1", 0, ssl_context=self._tls)
         await site.start()
         self.port = self._runner.addresses[0][1]
         return self
