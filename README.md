@@ -22,7 +22,7 @@ Native Home Assistant integration (`lupusec2ha`) for Lupusec alarm systems (XT1 
 | Room, light and weather sensors | sensors | values compared with the add-on, for the devices at hand |
 | Plugs and relays, with power and energy | switch, sensors | yes |
 | Philips Hue lights | light | yes |
-| Dimmers | light | no |
+| Dimmers of the panel, other than Philips Hue | light | yes |
 | Shutters | cover | no |
 | Radiator thermostats, with temperature offset | climate, number | yes |
 | Buttons of an IR remote | button | yes |

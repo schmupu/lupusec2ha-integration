@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Dimmers other than Philips Hue are now tested on a real panel: switching, brightness and quick toggling. Only shutters remain untested.
+
 ## 0.9.0
 
 First version with a number, meant for the move from the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha). Version 1.0 follows once it has proven itself in everyday use.
