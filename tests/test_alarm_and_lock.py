@@ -133,8 +133,8 @@ async def test_off_until_allowed(
     ("service", "mode", "state"),
     [
         ("alarm_arm_away", 1, "armed_away"),
-        ("alarm_arm_home", 2, "armed_home"),
-        ("alarm_arm_night", 3, "armed_night"),
+        ("alarm_arm_home", 3, "armed_home"),
+        ("alarm_arm_night", 2, "armed_night"),
         ("alarm_arm_custom_bypass", 4, "armed_custom_bypass"),
     ],
 )

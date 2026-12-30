@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- **Changed, please check:** "Night" is now Home 1 of the panel and "Home" is Home 2, as on the panel's keypad. Up to 0.9.0 the two were swapped, so arming "Night" in Home Assistant or Apple Home armed Home 2. Check which sensors each mode of your panel watches, and any automation that uses "Home" or "Night". The add-on still has the old assignment.
+- Dimmers other than Philips Hue are now tested on a real panel: switching, brightness and quick toggling. Only shutters remain untested.
+
 ## 0.9.0
 
 First version with a number, meant for the move from the add-on [lupusec2ha](https://github.com/schmupu/lupusec2ha). Version 1.0 follows once it has proven itself in everyday use.

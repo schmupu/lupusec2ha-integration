@@ -34,11 +34,12 @@ from .entity import (
 
 PARALLEL_UPDATES = 0  # the commander takes care of the order
 
+# The panel has no names for its home modes. Its keypad uses Home 1 for the night.
 _STATES: Final = {
     AlarmMode.DISARMED: AlarmControlPanelState.DISARMED,
     AlarmMode.ARMED: AlarmControlPanelState.ARMED_AWAY,
-    AlarmMode.HOME_1: AlarmControlPanelState.ARMED_HOME,
-    AlarmMode.HOME_2: AlarmControlPanelState.ARMED_NIGHT,
+    AlarmMode.HOME_1: AlarmControlPanelState.ARMED_NIGHT,
+    AlarmMode.HOME_2: AlarmControlPanelState.ARMED_HOME,
     AlarmMode.HOME_3: AlarmControlPanelState.ARMED_CUSTOM_BYPASS,
 }
 
@@ -89,7 +90,7 @@ async def async_setup_entry(
 
 
 class LupusecAlarm(LupusecEntity, AlarmControlPanelEntity):
-    """An area that can be armed. Home 2 and 3 of the panel are night and custom."""
+    """An area that can be armed. Home 1, 2 and 3 are night, home and custom."""
 
     _attr_supported_features = (
         AlarmControlPanelEntityFeature.ARM_AWAY
@@ -130,11 +131,11 @@ class LupusecAlarm(LupusecEntity, AlarmControlPanelEntity):
 
     @override
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
-        await self._set_mode(AlarmMode.HOME_1, code)
+        await self._set_mode(AlarmMode.HOME_2, code)
 
     @override
     async def async_alarm_arm_night(self, code: str | None = None) -> None:
-        await self._set_mode(AlarmMode.HOME_2, code)
+        await self._set_mode(AlarmMode.HOME_1, code)
 
     @override
     async def async_alarm_arm_custom_bypass(self, code: str | None = None) -> None:
