@@ -113,8 +113,11 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
 
 ### Alarm (Etappe 6)
 
-- Je Bereich eine Alarmanlage: abwesend, zu Hause (Home 1), Nacht (Home 2) und eigener
+- Je Bereich eine Alarmanlage: abwesend, Nacht (Home 1), zu Hause (Home 2) und eigener
   Modus (Home 3). Meldet die Zentrale Alarm, hat „ausgelöst“ Vorrang.
+- Bis 0.9.0 waren „Nacht“ und „zu Hause“ vertauscht, übernommen vom Add-on. Am Bedienteil
+  der Zentrale ist Home 1 die Nacht. Seit 0.9.1 folgt die Integration dem Bedienteil. Das
+  Add-on behält die alte Zuordnung, das ist bei einem Rückweg zu beachten.
 - Angezeigt wird nur, was die Zentrale meldet. Erwartungswerte wirken baulich nicht auf die
   Zentrale selbst.
 - **Bestätigung:** Der Dienst endet erst, wenn die Zentrale den Modus meldet. Bleibt das 10 s

@@ -57,6 +57,7 @@ Controlling needs a panel user with write access. If only the IR buttons have no
 
 Both are off until you allow them in the options. If you do, do not expose these entities to Assist or the HA MCP server: a voice command or an agent could then open the door or disarm the alarm.
 
+- "Away" is Arm on the panel, "Night" is Home 1, "Home" is Home 2 and "Custom bypass" is Home 3. Which sensors a mode watches is set in the panel.
 - Arming or disarming ends with an error if the panel does not report the new mode within ten seconds, for example because a window is open.
 - The alarm code belongs to Home Assistant, the panel does not know it. Five wrong ones block the alarm in Home Assistant for five minutes.
 - The integration stores only a salted hash of the code. Home Assistant itself, however, records the data of every action call, including the code, for administrators to see. Use a code you use nowhere else.
