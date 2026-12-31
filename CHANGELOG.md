@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+
+- Shutters can be moved to a position, for example 50 %. Home Assistant now shows the position the panel reports, also after the shutter was moved with a wall switch or the Lupus app. Up to 0.9.1 it showed the last command.
+- Shutters are now tested on a real panel: up, down and stop. A relay that reports no position works as before, without the position slider.
+
 ## 0.9.1
 
 - **Changed, please check:** "Night" is now Home 1 of the panel and "Home" is Home 2, as on the panel's keypad. Up to 0.9.0 the two were swapped, so arming "Night" in Home Assistant or Apple Home armed Home 2. Check which sensors each mode of your panel watches, and any automation that uses "Home" or "Night". The add-on still has the old assignment.

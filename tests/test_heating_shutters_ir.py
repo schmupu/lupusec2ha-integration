@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.lupusec2ha.const import DOMAIN
 from custom_components.lupusec2ha.coordinator import LupusecCoordinator
 
-from .fake_panel import IR_ID, THERMOSTAT_ID, FakePanel
+from .fake_panel import IR_ID, SHUTTER_ID, THERMOSTAT_ID, FakePanel
 from .test_control import EXECUTE, _call, _poll_for, _record, _sent, _set_up, _state
 
 THERMO = "/action/deviceEditThermoPost"
@@ -207,13 +207,15 @@ async def test_offset_is_read_back_soon(
     assert panel.paths().count(FORM) == before + 2
 
 
-async def test_shutter(
+async def test_shutter_without_a_position(
     hass: HomeAssistant, coordinator: LupusecCoordinator, panel: FakePanel
 ) -> None:
-    """The position is unknown; the last command is shown."""
+    """The last command is shown."""
+    panel.state_delay = 60
     state = _state(hass, SHUTTER)
     assert state.state == "unknown"
     assert state.attributes["assumed_state"] is True
+    assert state.attributes["supported_features"] == 11
     for service, shown in (
         ("open_cover", "open"),
         ("stop_cover", "open"),
@@ -227,6 +229,133 @@ async def test_shutter(
         "a=1&z=5&shutter=stop",
         "a=1&z=5&shutter=off",
     ]
+
+
+def _shutter(hass: HomeAssistant) -> tuple[str, int | None]:
+    state = _state(hass, SHUTTER)
+    return state.state, state.attributes.get("current_position")
+
+
+async def _report(
+    coordinator: LupusecCoordinator, panel: FakePanel, level: int
+) -> None:
+    row = panel.device(SHUTTER_ID)
+    assert row is not None
+    row["level"] = level
+    await coordinator.async_refresh()
+    await coordinator.hass.async_block_till_done()
+
+
+async def test_shutter_shows_the_reported_position(
+    hass: HomeAssistant, coordinator: LupusecCoordinator, panel: FakePanel
+) -> None:
+    """Also after it was moved by hand."""
+    for level, shown in ((0, "closed"), (24, "open"), (100, "open"), (0, "closed")):
+        await _report(coordinator, panel, level)
+        assert _shutter(hass) == (shown, level)
+
+    attributes = _state(hass, SHUTTER).attributes
+    assert attributes["supported_features"] == 15
+    assert not attributes.get("assumed_state")
+
+
+@pytest.mark.parametrize(
+    ("before", "position", "moving", "arrived"),
+    [
+        (0, 50, "opening", "open"),
+        (100, 50, "closing", "open"),
+        (50, 0, "closing", "closed"),
+    ],
+)
+async def test_shutter_position_never_jumps_back(
+    hass: HomeAssistant,
+    coordinator: LupusecCoordinator,
+    panel: FakePanel,
+    before: int,
+    position: int,
+    moving: str,
+    arrived: str,
+) -> None:
+    await _report(coordinator, panel, before)
+    panel.state_delay = 0.2
+    seen = _record(
+        hass, SHUTTER, lambda s: (s.state, s.attributes.get("current_position"))
+    )
+    await _call(hass, SHUTTER, "set_cover_position", position=position)
+    await _poll_for(coordinator, 0.4)
+
+    assert seen == [(moving, position), (arrived, position)]
+    dimmer = "/action/deviceSwitchDimmerPost"
+    assert [r.form for r in panel.requests if r.path == dimmer] == [
+        {"id": SHUTTER_ID, "level": str(position)}
+    ]
+
+
+async def test_stopped_shutter_has_no_position_until_it_is_reported(
+    hass: HomeAssistant, coordinator: LupusecCoordinator, panel: FakePanel
+) -> None:
+    await _report(coordinator, panel, 0)
+    panel.state_delay = 60
+    await _call(hass, SHUTTER, "open_cover")
+    assert _shutter(hass) == ("opening", 100)
+    await _call(hass, SHUTTER, "stop_cover")
+    await _poll_for(coordinator, 0.1)
+    assert _shutter(hass) == ("open", None)
+    await _report(coordinator, panel, 24)
+    assert _shutter(hass) == ("open", 24)
+    # Nothing was moving: the reported position stays.
+    await _call(hass, SHUTTER, "stop_cover")
+    assert _shutter(hass) == ("open", 24)
+
+
+async def test_shutter_that_does_not_move(
+    hass: HomeAssistant,
+    coordinator: LupusecCoordinator,
+    panel: FakePanel,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After a while the panel is right, even without anything new from it."""
+    monkeypatch.setattr("custom_components.lupusec2ha.cover.TRAVEL_HOLD", 0.2)
+    await _report(coordinator, panel, 100)
+    panel.state_delay = 60
+    await _call(hass, SHUTTER, "set_cover_position", position=30)
+    assert _shutter(hass) == ("closing", 30)
+    await asyncio.sleep(0.4)
+    assert _shutter(hass) == ("open", 100)
+
+
+async def test_failed_shutter_position_is_taken_back(
+    hass: HomeAssistant, coordinator: LupusecCoordinator, panel: FakePanel
+) -> None:
+    await _report(coordinator, panel, 100)
+    panel.drops["/action/deviceSwitchDimmerPost"] = 2
+    with pytest.raises(HomeAssistantError):
+        await _call(hass, SHUTTER, "set_cover_position", position=30)
+
+    assert _shutter(hass) == ("open", 100)
+
+
+async def test_stop_replaces_a_waiting_position(
+    hass: HomeAssistant, coordinator: LupusecCoordinator, panel: FakePanel
+) -> None:
+    await _report(coordinator, panel, 0)
+    panel.state_delay = 60
+    panel.delays[EXECUTE] = 0.1
+    calls = [hass.async_create_task(_call(hass, SHUTTER, "open_cover"))]
+    await asyncio.sleep(0.02)
+    calls.append(
+        hass.async_create_task(_call(hass, SHUTTER, "set_cover_position", position=30))
+    )
+    await asyncio.sleep(0.02)
+    calls.append(hass.async_create_task(_call(hass, SHUTTER, "stop_cover")))
+    await asyncio.gather(*calls)
+
+    assert _sent(panel, EXECUTE, "exec") == [
+        "a=1&z=5&shutter=on",
+        "a=1&z=5&shutter=stop",
+    ]
+    assert "/action/deviceSwitchDimmerPost" not in panel.paths()
+    assert _shutter(hass) == ("open", None)
 
 
 async def test_failed_shutter_command_changes_nothing(

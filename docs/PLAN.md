@@ -1,8 +1,8 @@
 # Plan: native Integration `lupusec2ha`
 
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 6 freigegeben. Schalter, Licht,
-Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist derzeit
-nicht testbar und bleibt ein offener Punkt. Umzug und Rückweg sind auf der VM an der echten
+Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist
+an der echten Anlage getestet (auf, zu, Stopp), das Setzen der Position noch nicht. Umzug und Rückweg sind auf der VM an der echten
 Anlage gelungen. Alarm mit Code und Nuki (verriegeln, entriegeln, Tür öffnen) sind an der
 echten Anlage getestet. Als Nächstes wird der Umzug im produktiven HA vorbereitet.
 
@@ -102,9 +102,14 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
   übersprungen, wartende Solltemperaturen schon.
 - **Offset:** steht in einem Formular, das sonst nur jede Minute gelesen wird. Nach einer
   Änderung wird es mit nachgelesen.
-- **Rollladen:** Die Zentrale meldet keinen brauchbaren Zustand. Angezeigt wird der letzte
-  erfolgreiche Befehl, nach einem Neustart „unbekannt“. Anders als beim Add-on ersetzt ein
-  neuer Befehl einen noch wartenden, damit „Stopp“ nicht hinter alten Fahrten ansteht.
+- **Rollladen:** Die Zentrale meldet die Position in Prozent, 0 ist zu und 100 offen (an der
+  echten Anlage am 31.12.2026 festgestellt, das Add-on ging vom Gegenteil aus). Seit 0.9.2
+  zeigt die Integration sie an und kann sie setzen, mit demselben Befehl wie die Helligkeit
+  eines Dimmers (Vorlage: ioBroker.lupusec). Bis die Zentrale eine neue Position meldet,
+  gilt das Ziel, höchstens 60 s. Nach „Stopp“ ist die Position so lange unbekannt,
+  höchstens 10 s. Meldet ein Relais keine Position, gilt wie bisher der letzte Befehl. Anders
+  als beim Add-on ersetzt ein neuer Befehl einen noch wartenden, damit „Stopp“ nicht hinter
+  alten Fahrten ansteht.
 - **Rechte:** Mit einem Benutzer der Zentrale ging der Thermostat, die IR-Tasten blieben aber
   ohne Fehlermeldung wirkungslos. Mit einem anderen Benutzer gingen sie. Die Antwort der
   Zentrale auf einen Befehl steht deshalb im Debug-Protokoll.
@@ -289,7 +294,7 @@ Automationen und Bridges ein zweites Mal gegen echte Geräte.
 | 1 | Client, Parser, Config Flow, Coordinator | Tests grün | freigegeben |
 | 2 | Alle Sensoren, nur lesend | VM zeigt dieselben Werte wie das Add-on | freigegeben |
 | 3 | Schalter, Licht, Erwartungswerte | kein Zurückspringen | freigegeben |
-| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen ungetestet |
+| 4 | Thermostat, Rollladen, IR | auf der VM geprüft | freigegeben, Rollladen am 31.12.2026 nachgeholt |
 | 5 | Umzug, Rückweg, Bericht | auf der VM hin und zurück gelungen | freigegeben |
 | 6 | Erst Alarm, dann Schloss | Test an der echten Anlage, Nutzer vor Ort | freigegeben |
 | 7 | Umzug im produktiven HA, Version 1.0 | Bericht ohne Abweichung | in Vorbereitung |

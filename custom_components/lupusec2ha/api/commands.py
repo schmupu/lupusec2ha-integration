@@ -64,9 +64,16 @@ class Movement(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Shutter:
-    """Move or stop a shutter. The panel does not report where it is."""
+    """Move a shutter all the way, or stop it."""
 
     movement: Movement
+
+
+@dataclass(frozen=True, slots=True)
+class ShutterPosition:
+    """Move a shutter to a position in percent: 0 is closed, 100 is open."""
+
+    percent: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,6 +151,7 @@ type _OneRequest = (
     | Color
     | ColorTemperature
     | Shutter
+    | ShutterPosition
     | Setpoint
     | TemperatureOffset
     | PressButton
@@ -187,7 +195,7 @@ def _request_for(device: Device, command: _OneRequest) -> Request:  # noqa: PLR0
     match command:
         case Power(on):
             return _execute(device, f"sw={'on' if on else 'off'}&pd=")
-        case Brightness(percent):
+        case Brightness(percent) | ShutterPosition(percent):
             return Request(
                 "/action/deviceSwitchDimmerPost",
                 {"id": device.panel_id, "level": str(percent)},
@@ -261,7 +269,8 @@ def expected_after(command: Command) -> tuple[Expected, ...]:  # noqa: PLR0911
             locking = action is LockAction.LOCK
             moving = NukiState.LOCKING if locking else NukiState.UNLOCKING
             return (Expected("nuki_state", moving),)
-        case Shutter() | PressButton():
+        # A shutter takes its time and may be stopped on the way, see cover.py.
+        case Shutter() | ShutterPosition() | PressButton():
             return ()
         case SetAlarmMode():  # must never have any, see expectations.py
             return ()
@@ -307,6 +316,8 @@ def supersedes(new: Command, old: Command) -> bool:
         return True
     if isinstance(new, Color | ColorTemperature):
         return isinstance(old, Color | ColorTemperature)
+    if isinstance(new, Shutter | ShutterPosition):
+        return isinstance(old, Shutter | ShutterPosition)
     # Each mode of a thermostat builds on the one before it.
     return type(new) is type(old) and not isinstance(
         new, (SetThermostatMode, *_EACH_COUNTS)
