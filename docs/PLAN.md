@@ -2,7 +2,7 @@
 
 Freigegeben am 24.12.2026. Status: Etappen 0 bis 6 freigegeben. Schalter, Licht,
 Thermostat und IR-Tasten sind an der echten Anlage getestet. Der Rollladen ist
-an der echten Anlage getestet (auf, zu, Stopp), das Setzen der Position noch nicht. Umzug und Rückweg sind auf der VM an der echten
+an der echten Anlage getestet (auf, zu, Stopp, Position). Umzug und Rückweg sind auf der VM an der echten
 Anlage gelungen. Alarm mit Code und Nuki (verriegeln, entriegeln, Tür öffnen) sind an der
 echten Anlage getestet. Als Nächstes wird der Umzug im produktiven HA vorbereitet.
 
