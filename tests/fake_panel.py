@@ -429,6 +429,9 @@ class FakePanel:
         match path:
             case "/action/deviceSwitchDimmerPost":
                 level = int(form["level"])
+                if row["type"] == 76:
+                    self._later(lambda: row.update(level=level))
+                    return True
                 state = "ON" if level else "OFF"
                 self._later(
                     lambda: row.update(
