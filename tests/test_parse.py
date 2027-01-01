@@ -188,6 +188,27 @@ def test_rssi(rssi: object, expected: float) -> None:
     assert values["reachable"] is (expected > 0)
 
 
+@pytest.mark.parametrize(
+    ("condition", "condition_ok", "reachable"),
+    [
+        ("", "1", True),
+        ("{WEB_MSG_CTRL_ERR}", "0", False),
+        ("{WEB_MSG_OTHER}", "0", True),
+        (None, "0", True),
+        (5, "0", True),
+    ],
+)
+def test_device_the_panel_cannot_control(
+    condition: object, condition_ok: str, reachable: bool
+) -> None:
+    """The panel keeps the last signal strength of a device that is gone."""
+    row = {"id": "x", "type": 74, "rssi": "{WEB_MSG_GOOD}\t5", "cond": condition}
+    values = parsed(row | {"cond_ok": condition_ok}).values
+    assert values["rssi"] == 5
+    assert values["reachable"] is reachable
+    assert values["cond_ok"] is (condition_ok == "1")
+
+
 @pytest.mark.parametrize("rssi", [None, [9], {"a": 1}, "inf inity", "Infinity"])
 def test_unusable_rssi_is_missing(rssi: object) -> None:
     values = parsed({"id": "x", "type": 4, "rssi": rssi}).values

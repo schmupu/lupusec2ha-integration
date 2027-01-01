@@ -276,18 +276,15 @@ def expected_after(command: Command) -> tuple[Expected, ...]:  # noqa: PLR0911
             return ()
 
 
-def lock_result(command: MoveLock) -> Expected | None:
+def lock_result(command: MoveLock) -> Expected:
     """What the panel reports some time after a lock has finished moving.
 
-    ``None`` after opening: the state then depends on the lock's settings.
+    Pulling the latch leaves the lock unlocked. Until the panel knows, it still reports
+    "locked", which must not show while the door can be opened.
     """
-    match command.action:
-        case LockAction.LOCK:
-            return Expected("nuki_state", NukiState.LOCKED)
-        case LockAction.UNLOCK:
-            return Expected("nuki_state", NukiState.UNLOCKED, also=NukiState.DOOR_OPEN)
-        case LockAction.OPEN:
-            return None
+    if command.action is LockAction.LOCK:
+        return Expected("nuki_state", NukiState.LOCKED)
+    return Expected("nuki_state", NukiState.UNLOCKED, also=NukiState.DOOR_OPEN)
 
 
 def hold_time(command: Command) -> float | None:
