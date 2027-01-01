@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3
+
+- A lock no longer shows "locked" for about 10 seconds after the door has been opened from Home Assistant or Apple Home. It now goes from "unlocking" straight to "unlocked", as it already did after unlocking.
+- "Connectivity" now also shows "disconnected" when the panel reports that it cannot control a device, for example a lamp that has been removed but is still listed in the panel. Until now only the signal strength counted, and the panel keeps its last value. The device's other entities stay available, so it can still be tried.
+- New: a [table](docs/ZUORDNUNG.md) (in German) of which value of the panel ends up in which entity.
+
 ## 0.9.2
 
 - Shutters can be moved to a position, for example 50 %. Home Assistant now shows the position the panel reports, also after the shutter was moved with a wall switch or the Lupus app. Up to 0.9.1 it showed the last command.

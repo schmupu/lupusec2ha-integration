@@ -404,7 +404,9 @@ async def test_lock_used_by_hand_shows_once_confirmed(
 async def test_open(
     hass: HomeAssistant, config_entry: MockConfigEntry, panel: FakePanel, by: str
 ) -> None:
+    """The panel reports "locked" for a while although the door can be opened."""
     coordinator = await _set_up(hass, config_entry)
+    panel.state_delay = 0.2
     seen = _record(hass, _lock(hass))
     if by == "service":
         await _call(hass, _lock(hass), "open")
@@ -412,10 +414,18 @@ async def test_open(
         button = _id(hass, "button", f"{PREFIX}1-007-57_door_open")
         await _call(hass, button, "press")
     await coordinator.async_refresh()
+    await asyncio.sleep(0.25)
+    await coordinator.async_refresh()
 
     assert _sent(panel, MOVE) == [{"id": NUKI_ID, "action": "3"}]
-    assert seen[0] == "unlocking"
-    assert seen[-1] == "unlocked"
+    assert seen == ["unlocking", "unlocked"]
+
+    # Confirmed, so what the panel reports counts again, such as locking by itself.
+    row = panel.device(NUKI_ID)
+    assert row
+    row["nuki"] = 1
+    await coordinator.async_refresh()
+    assert _state(hass, _lock(hass)) == "locked"
 
 
 async def test_lock_is_tried_again(

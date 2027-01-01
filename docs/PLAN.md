@@ -143,7 +143,8 @@ Zustand für die Bestätigung und zeigt danach kurz „Ein“. Der Preis: Wer in
   „Schlosszustand“ entfällt, solange das Schloss freigegeben ist.
 - Die Zentrale antwortet erst nach der Fahrt (10 bis 14 s). So lange steht das Schloss auf
   „verriegelt gerade“ bzw. „entriegelt gerade“, danach bis zu 45 s auf dem Ergebnis, bis die
-  Zentrale es meldet. Nach „Tür öffnen“ gilt sofort ihr Wert.
+  Zentrale es meldet. Nach „Tür öffnen“ ist das „entriegelt“ (seit 0.9.3; vorher galt sofort
+  der Wert der Zentrale, die dann noch rund 10 s „verriegelt“ meldete).
 - Bestätigt die Bridge nicht, wird jede Sekunde wiederholt, höchstens 10 Mal und 30 s lang.
 - **Türkontakt:** freiwillig je Schloss. Entriegelt und Tür offen ergibt „offen“. Mit Apple
   Home nicht zu empfehlen.

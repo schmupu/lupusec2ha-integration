@@ -160,10 +160,7 @@ class Commander:
     def _complete(self, job: _Job) -> None:
         expectations = self._coordinator.expectations
         if isinstance(job.command, MoveLock):
-            if result := lock_result(job.command):
-                expectations.advance(job, (result,))
-            else:
-                expectations.cancel(job)
+            expectations.advance(job, (lock_result(job.command),))
         expectations.release(job, hold_time(job.command))
         if isinstance(job.command, MoveLock):
             self._coordinator.async_show_expectations()

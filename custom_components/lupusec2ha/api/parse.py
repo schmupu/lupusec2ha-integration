@@ -57,6 +57,7 @@ _SENSOR_VALUES: Final = (
 )
 
 # Lock states of a Nuki, and the appliances and buttons of an IR remote.
+_CONTROL_ERROR: Final = "{WEB_MSG_CTRL_ERR}"
 _NUKI_OPEN: Final = 0
 _NUKI_UNLOCKED: Final = 3
 _IR_APPLIANCES: Final = 5
@@ -208,12 +209,19 @@ def _alarm_type(text: str) -> str:
     return _WHITESPACE_RUN.sub("_", name) or "none"
 
 
+def _control_failed(raw: RawRow) -> bool:
+    condition = raw.get("cond")
+    return isinstance(condition, str) and _CONTROL_ERROR in condition
+
+
 def _common_values(raw: RawRow, status: str | None) -> _Values:
     values: _Values = {}
     rssi = _rssi(raw.get("rssi"))
     if rssi is not None:
         values["rssi"] = rssi
-        values["reachable"] = rssi > 0
+        # The signal stays at its last value when a device is gone; then the panel only
+        # says that it could not control it.
+        values["reachable"] = rssi > 0 and not _control_failed(raw)
 
     for key in ("battery_ok", "tamper_ok", "cond_ok", "status_ex"):
         values[key] = _to_bool(raw.get(key))

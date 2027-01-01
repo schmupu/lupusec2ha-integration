@@ -91,7 +91,7 @@ uv pip install --override requirements/override-ha-2026.12.txt -r requirements_t
 python -m pytest -p tests.compat_newer_ha
 ```
 
-The plan is in [docs/PLAN.md](docs/PLAN.md) (German).
+The plan is in [docs/PLAN.md](docs/PLAN.md) (German). [docs/ZUORDNUNG.md](docs/ZUORDNUNG.md) (German) lists which value of the panel ends up in which entity, and what each command sends.
 
 ## Disclaimer
 
